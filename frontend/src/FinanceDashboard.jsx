@@ -131,21 +131,21 @@ const FinanceDashboard = () => {
   const error = queryError ? (queryError?.response?.data?.message ?? queryError.message ?? 'Network error') : null;
 
   // ── UI state ─────────────────────────────────────────────────────────────
-  const [activeTab,    setActiveTab]    = useState('overview');
+  const [activeTab, setActiveTab] = useState('overview');
   const [expandedRows, setExpandedRows] = useState(new Set());
   const [showExportModal, setShowExportModal] = useState(false);
-  const [hideValues,      setHideValues]      = useState(false);
+  const [hideValues, setHideValues] = useState(false);
 
   // ── Filters (persisted in sessionStorage so navigation preserves them) ────
   const _savedFilters = (() => {
     try { return JSON.parse(sessionStorage.getItem('fd_filters') || '{}'); } catch { return {}; }
   })();
-  const [filterClient,    setFilterClient]    = useState(_savedFilters.filterClient    ?? 'all');
-  const [filterFY,        setFilterFY]        = useState(_savedFilters.filterFY        ?? 'all');
-  const [filterSearch,    setFilterSearch]    = useState(_savedFilters.filterSearch    ?? '');
-  const [filterStatus,    setFilterStatus]    = useState(_savedFilters.filterStatus    ?? 'all');
+  const [filterClient, setFilterClient] = useState(_savedFilters.filterClient ?? 'all');
+  const [filterFY, setFilterFY] = useState(_savedFilters.filterFY ?? 'all');
+  const [filterSearch, setFilterSearch] = useState(_savedFilters.filterSearch ?? '');
+  const [filterStatus, setFilterStatus] = useState(_savedFilters.filterStatus ?? 'all');
   const [filterAssociate, setFilterAssociate] = useState(_savedFilters.filterAssociate ?? 'all');
-  const [filterBank,      setFilterBank]      = useState(_savedFilters.filterBank      ?? 'all');
+  const [filterBank, setFilterBank] = useState(_savedFilters.filterBank ?? 'all');
 
   // Sync filters to sessionStorage whenever any filter changes
   useEffect(() => {
@@ -174,7 +174,7 @@ const FinanceDashboard = () => {
         }
         if (q) {
           const hit =
-            (p.projectName  ?? '').toLowerCase().includes(q) ||
+            (p.projectName ?? '').toLowerCase().includes(q) ||
             (p.projectNumber ?? '').toLowerCase().includes(q) ||
             (p.clientId?.name ?? '').toLowerCase().includes(q);
           if (!hit) return false;
@@ -204,28 +204,28 @@ const FinanceDashboard = () => {
     const s = {
       totalFinalizedFees: 0, totalReceivedFees: 0,
       totalTrimityFees: 0,
-      totalProfitMargin: 0,  totalDrawing: 0, totalDocuments: 0,
-      totalSiteVisit: 0,     totalMarketingMisc: 0, totalOfficeManagement: 0,
+      totalProfitMargin: 0, totalDrawing: 0, totalDocuments: 0,
+      totalSiteVisit: 0, totalMarketingMisc: 0, totalOfficeManagement: 0,
       totalAssociatePaid: 0, totalAssociateAmount: 0,
     };
     filteredProjects.forEach((p) => {
-      s.totalFinalizedFees    += p.finalizedFees        ?? 0;
-      s.totalReceivedFees     += p.fyReceivedFees       ?? 0;
-      s.totalTrimityFees      += p.fyTrimityFees        ?? 0;
-      s.totalProfitMargin     += p.fyProfitMargin       ?? 0;
-      s.totalDrawing          += p.fyDrawing            ?? 0;
-      s.totalDocuments        += p.fyDocuments          ?? 0;
-      s.totalSiteVisit        += p.fySiteVisit          ?? 0;
-      s.totalMarketingMisc    += p.fyMarketingAndMisc   ?? 0;
-      s.totalOfficeManagement += p.fyOfficeManagement   ?? 0;
-      s.totalAssociatePaid    += p.fyAssociatePaid      ?? 0;
-      s.totalAssociateAmount  += p.fyAssociateAllocated ?? 0;
+      s.totalFinalizedFees += p.finalizedFees ?? 0;
+      s.totalReceivedFees += p.fyReceivedFees ?? 0;
+      s.totalTrimityFees += p.fyTrimityFees ?? 0;
+      s.totalProfitMargin += p.fyProfitMargin ?? 0;
+      s.totalDrawing += p.fyDrawing ?? 0;
+      s.totalDocuments += p.fyDocuments ?? 0;
+      s.totalSiteVisit += p.fySiteVisit ?? 0;
+      s.totalMarketingMisc += p.fyMarketingAndMisc ?? 0;
+      s.totalOfficeManagement += p.fyOfficeManagement ?? 0;
+      s.totalAssociatePaid += p.fyAssociatePaid ?? 0;
+      s.totalAssociateAmount += p.fyAssociateAllocated ?? 0;
     });
     s.totalExpenses = s.totalDrawing + s.totalDocuments + s.totalSiteVisit +
-                      s.totalMarketingMisc + s.totalOfficeManagement;
-    s.pendingFees   = s.totalFinalizedFees - s.totalReceivedFees;
-    s.netProfit     = s.totalReceivedFees - s.totalExpenses - s.totalAssociatePaid;
-    s.projectCount  = filteredProjects.length;
+      s.totalMarketingMisc + s.totalOfficeManagement;
+    s.pendingFees = s.totalFinalizedFees - s.totalReceivedFees;
+    s.netProfit = s.totalReceivedFees - s.totalExpenses - s.totalAssociatePaid;
+    s.projectCount = filteredProjects.length;
     return s;
   }, [filteredProjects]);
 
@@ -267,8 +267,8 @@ const FinanceDashboard = () => {
   };
 
   const hasFilters =
-    filterClient !== 'all'    || filterFY !== 'all' ||
-    filterSearch !== ''       || filterStatus !== 'all' ||
+    filterClient !== 'all' || filterFY !== 'all' ||
+    filterSearch !== '' || filterStatus !== 'all' ||
     filterAssociate !== 'all' || filterBank !== 'all';
 
   // ── Render ────────────────────────────────────────────────────────────────
@@ -420,7 +420,7 @@ const FinanceDashboard = () => {
         </div>
 
         <div className="fd-filter-group">
-          <span className="fd-fi" style={{fontSize: 14}}>📅</span>
+          <span className="fd-fi" style={{ fontSize: 14 }}>📅</span>
           <select
             className="fd-filter-select"
             value={filterFY}
@@ -434,7 +434,7 @@ const FinanceDashboard = () => {
         </div>
 
         <div className="fd-filter-group">
-          <span className="fd-fi" style={{fontSize: 14}}>🏷</span>
+          <span className="fd-fi" style={{ fontSize: 14 }}>🏷</span>
           <select
             className="fd-filter-select"
             value={filterStatus}
@@ -449,7 +449,7 @@ const FinanceDashboard = () => {
         </div>
 
         <div className="fd-filter-group">
-          <span className="fd-fi" style={{fontSize: 14}}>🤝</span>
+          <span className="fd-fi" style={{ fontSize: 14 }}>🤝</span>
           <select
             className="fd-filter-select"
             value={filterAssociate}
@@ -465,7 +465,7 @@ const FinanceDashboard = () => {
         </div>
 
         <div className="fd-filter-group">
-          <span className="fd-fi" style={{fontSize: 14}}>🏦</span>
+          <span className="fd-fi" style={{ fontSize: 14 }}>🏦</span>
           <select
             className="fd-filter-select"
             value={filterBank}
@@ -492,8 +492,8 @@ const FinanceDashboard = () => {
       {/* ── Tabs ──────────────────────────────────────────────────────────── */}
       <div className="fd-tabs">
         {[
-          { key: 'overview',   label: '📊 Overview'   },
-          { key: 'payments',   label: '💳 Payments'   },
+          { key: 'overview', label: '📊 Overview' },
+          { key: 'payments', label: '💳 Payments' },
           { key: 'associates', label: '🤝 Associates' },
         ].map(({ key, label }) => (
           <button
@@ -508,7 +508,7 @@ const FinanceDashboard = () => {
 
       {/* ── Tab Content ───────────────────────────────────────────────────── */}
       <div className="fd-tab-content">
-        {activeTab === 'overview'   && (
+        {activeTab === 'overview' && (
           <OverviewTab
             projects={filteredProjects}
             summary={summary}
@@ -517,7 +517,7 @@ const FinanceDashboard = () => {
             showAmounts={showAmounts}
           />
         )}
-        {activeTab === 'payments'   && <PaymentsTab   projects={filteredProjects} filterBank={filterBank} setFilterBank={setFilterBank} showAmounts={showAmounts} />}
+        {activeTab === 'payments' && <PaymentsTab projects={filteredProjects} filterBank={filterBank} setFilterBank={setFilterBank} showAmounts={showAmounts} />}
         {activeTab === 'associates' && <AssociatesTab projects={filteredProjects} filterBank={filterBank} setFilterBank={setFilterBank} showAmounts={showAmounts} />}
       </div>
 
@@ -567,49 +567,49 @@ const Pagination = ({ page, totalPages, totalItems, onPage }) => {
 
 // ─── Column definitions (configurable: can hide + reorder) ───────────────────
 const ALL_COL_DEFS = [
-  { key: 'client',        label: 'Client',         thCls: '',                          numeric: false },
-  { key: 'status',        label: 'Status',         thCls: '',                          numeric: false },
-  { key: 'finalizedFees', label: 'Finalized Fees', thCls: 'fd-th-num fd-col-blue',    numeric: true  },
-  { key: 'received',      label: 'Received',       thCls: 'fd-th-num fd-col-blue',    numeric: true  },
-  { key: 'trimityFees',   label: 'Trimity Fees',   thCls: 'fd-th-num fd-col-emerald',  numeric: true  },
-  { key: 'pending',       label: 'Pending',        thCls: 'fd-th-num fd-col-orange',  numeric: true  },
-  { key: 'profitMargin',  label: 'Profit Margin',  thCls: 'fd-th-num',                numeric: true  },
-  { key: 'drawing',       label: 'Drawing',        thCls: 'fd-th-num',                numeric: true  },
-  { key: 'documents',     label: 'Documents',      thCls: 'fd-th-num',                numeric: true  },
-  { key: 'siteVisit',     label: 'Site Visit',     thCls: 'fd-th-num',                numeric: true  },
-  { key: 'marketingMisc', label: 'Mktg & Misc',    thCls: 'fd-th-num',                numeric: true  },
-  { key: 'officeMgmt',    label: 'Office Mgmt',    thCls: 'fd-th-num',                numeric: true  },
-  { key: 'associatePaid', label: 'Associate Paid', thCls: 'fd-th-num',                numeric: true  },
-  { key: 'actions',       label: 'Actions',        thCls: 'fd-th-actions',            numeric: false },
+  { key: 'client', label: 'Client', thCls: '', numeric: false },
+  { key: 'status', label: 'Status', thCls: '', numeric: false },
+  { key: 'finalizedFees', label: 'Finalized Fees', thCls: 'fd-th-num fd-col-blue', numeric: true },
+  { key: 'received', label: 'Received', thCls: 'fd-th-num fd-col-blue', numeric: true },
+  { key: 'trimityFees', label: 'Trimity Fees', thCls: 'fd-th-num fd-col-emerald', numeric: true },
+  { key: 'pending', label: 'Pending', thCls: 'fd-th-num fd-col-orange', numeric: true },
+  { key: 'profitMargin', label: 'Profit Margin', thCls: 'fd-th-num', numeric: true },
+  { key: 'drawing', label: 'Drawing', thCls: 'fd-th-num', numeric: true },
+  { key: 'documents', label: 'Documents', thCls: 'fd-th-num', numeric: true },
+  { key: 'siteVisit', label: 'Site Visit', thCls: 'fd-th-num', numeric: true },
+  { key: 'marketingMisc', label: 'Mktg & Misc', thCls: 'fd-th-num', numeric: true },
+  { key: 'officeMgmt', label: 'Office Mgmt', thCls: 'fd-th-num', numeric: true },
+  { key: 'associatePaid', label: 'Associate Paid', thCls: 'fd-th-num', numeric: true },
+  { key: 'actions', label: 'Actions', thCls: 'fd-th-actions', numeric: false },
 ];
-const DEFAULT_COL_ORDER  = ALL_COL_DEFS.map(c => c.key);
+const DEFAULT_COL_ORDER = ALL_COL_DEFS.map(c => c.key);
 const DEFAULT_HIDDEN_COLS = [];
 const COL_PREFS_KEY = 'fd_col_prefs_v4';
 
 // ─── Export helpers ───────────────────────────────────────────────────────────
 const EXPORT_COL_DEFS = [
-  { key: 'projectNumber',  label: 'Project #',      required: true  },
-  { key: 'projectName',    label: 'Project Name',   required: true  },
-  { key: 'client',         label: 'Client',         required: false },
-  { key: 'status',         label: 'Status',         required: false },
-  { key: 'finalizedFees',  label: 'Finalized Fees', required: false },
-  { key: 'received',       label: 'Received Fees',  required: false },
-  { key: 'trimityFees',    label: 'Trimity Fees',   required: false },
-  { key: 'pending',        label: 'Pending',        required: false },
-  { key: 'profitMargin',   label: 'Profit Margin',  required: false },
-  { key: 'drawing',        label: 'Drawing',        required: false },
-  { key: 'documents',      label: 'Documents',      required: false },
-  { key: 'siteVisit',      label: 'Site Visit',     required: false },
-  { key: 'marketingMisc',  label: 'Mktg & Misc',    required: false },
-  { key: 'officeMgmt',     label: 'Office Mgmt',    required: false },
-  { key: 'associatePaid',  label: 'Associate Paid', required: false },
-  { key: 'netProfit',      label: 'Net Profit',     required: false },
+  { key: 'projectNumber', label: 'Project #', required: true },
+  { key: 'projectName', label: 'Project Name', required: true },
+  { key: 'client', label: 'Client', required: false },
+  { key: 'status', label: 'Status', required: false },
+  { key: 'finalizedFees', label: 'Finalized Fees', required: false },
+  { key: 'received', label: 'Received Fees', required: false },
+  { key: 'trimityFees', label: 'Trimity Fees', required: false },
+  { key: 'pending', label: 'Pending', required: false },
+  { key: 'profitMargin', label: 'Profit Margin', required: false },
+  { key: 'drawing', label: 'Drawing', required: false },
+  { key: 'documents', label: 'Documents', required: false },
+  { key: 'siteVisit', label: 'Site Visit', required: false },
+  { key: 'marketingMisc', label: 'Mktg & Misc', required: false },
+  { key: 'officeMgmt', label: 'Office Mgmt', required: false },
+  { key: 'associatePaid', label: 'Associate Paid', required: false },
+  { key: 'netProfit', label: 'Net Profit', required: false },
 ];
 
 const NUMERIC_EXPORT_KEYS = new Set([
-  'finalizedFees','received','trimityFees','pending','profitMargin',
-  'drawing','documents','siteVisit','marketingMisc','officeMgmt',
-  'associatePaid','netProfit',
+  'finalizedFees', 'received', 'trimityFees', 'pending', 'profitMargin',
+  'drawing', 'documents', 'siteVisit', 'marketingMisc', 'officeMgmt',
+  'associatePaid', 'netProfit',
 ]);
 
 const getExportValue = (key, p) => {
@@ -620,23 +620,23 @@ const getExportValue = (key, p) => {
     (p.fyMarketingAndMisc ?? 0) +
     (p.fyOfficeManagement ?? 0);
   switch (key) {
-    case 'projectNumber':  return p.projectNumber   ?? '—';
-    case 'projectName':    return p.projectName     ?? '—';
-    case 'client':         return p.clientId?.name  ?? '—';
-    case 'status':         return p.status          ?? '—';
-    case 'finalizedFees':  return p.finalizedFees   ?? 0;
-    case 'received':       return p.fyReceivedFees  ?? 0;
-    case 'trimityFees':    return p.fyTrimityFees      ?? 0;
-    case 'pending':        return (p.finalizedFees??0) - (p.fyReceivedFees??0);
-    case 'profitMargin':   return p.fyProfitMargin      ?? 0;
-    case 'drawing':        return p.fyDrawing           ?? 0;
-    case 'documents':      return p.fyDocuments         ?? 0;
-    case 'siteVisit':      return p.fySiteVisit         ?? 0;
-    case 'marketingMisc':  return p.fyMarketingAndMisc  ?? 0;
-    case 'officeMgmt':     return p.fyOfficeManagement  ?? 0;
-    case 'associatePaid':  return p.fyAssociatePaid     ?? 0;
-    case 'netProfit':      return (p.fyReceivedFees??0) - expenses - (p.fyAssociatePaid??0);
-    default:               return '';
+    case 'projectNumber': return p.projectNumber ?? '—';
+    case 'projectName': return p.projectName ?? '—';
+    case 'client': return p.clientId?.name ?? '—';
+    case 'status': return p.status ?? '—';
+    case 'finalizedFees': return p.finalizedFees ?? 0;
+    case 'received': return p.fyReceivedFees ?? 0;
+    case 'trimityFees': return p.fyTrimityFees ?? 0;
+    case 'pending': return (p.finalizedFees ?? 0) - (p.fyReceivedFees ?? 0);
+    case 'profitMargin': return p.fyProfitMargin ?? 0;
+    case 'drawing': return p.fyDrawing ?? 0;
+    case 'documents': return p.fyDocuments ?? 0;
+    case 'siteVisit': return p.fySiteVisit ?? 0;
+    case 'marketingMisc': return p.fyMarketingAndMisc ?? 0;
+    case 'officeMgmt': return p.fyOfficeManagement ?? 0;
+    case 'associatePaid': return p.fyAssociatePaid ?? 0;
+    case 'netProfit': return (p.fyReceivedFees ?? 0) - expenses - (p.fyAssociatePaid ?? 0);
+    default: return '';
   }
 };
 
@@ -651,7 +651,7 @@ const loadColPrefs = () => {
   } catch { return { order: DEFAULT_COL_ORDER, hidden: DEFAULT_HIDDEN_COLS }; }
 };
 const saveColPrefs = (order, hidden) => {
-  try { localStorage.setItem(COL_PREFS_KEY, JSON.stringify({ order, hidden })); } catch {}
+  try { localStorage.setItem(COL_PREFS_KEY, JSON.stringify({ order, hidden })); } catch { }
 };
 
 // ─── Column Manager Popover ───────────────────────────────────────────────────
@@ -765,8 +765,8 @@ const OverviewTab = ({ projects, summary, expandedRows, toggleRow, showAmounts =
 
   // Column prefs
   const [colPrefs, setColPrefs] = useState(loadColPrefs);
-  const colOrder    = colPrefs.order;
-  const hiddenCols  = colPrefs.hidden;
+  const colOrder = colPrefs.order;
+  const hiddenCols = colPrefs.hidden;
 
   const updateColPrefs = (order, hidden) => {
     const next = { order, hidden };
@@ -786,8 +786,8 @@ const OverviewTab = ({ projects, summary, expandedRows, toggleRow, showAmounts =
 
   if (!projects.length) return <EmptyState />;
 
-  const totalPages   = Math.ceil(projects.length / PAGE_SIZE);
-  const pageStart    = (page - 1) * PAGE_SIZE;
+  const totalPages = Math.ceil(projects.length / PAGE_SIZE);
+  const pageStart = (page - 1) * PAGE_SIZE;
   const pageProjects = projects.slice(pageStart, pageStart + PAGE_SIZE);
 
   // Cell renderer for each column key
@@ -799,23 +799,23 @@ const OverviewTab = ({ projects, summary, expandedRows, toggleRow, showAmounts =
       (p.fyMarketingAndMisc ?? 0) +
       (p.fyOfficeManagement ?? 0);
     // eslint-disable-next-line no-unused-vars
-    const netProfit = (p.fyReceivedFees??0) - expenses - (p.fyAssociatePaid??0);
-    const pending   = (p.finalizedFees??0)  - (p.fyReceivedFees??0);
+    const netProfit = (p.fyReceivedFees ?? 0) - expenses - (p.fyAssociatePaid ?? 0);
+    const pending = (p.finalizedFees ?? 0) - (p.fyReceivedFees ?? 0);
     switch (key) {
-      case 'client':        return <td key={key} className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>;
-      case 'status':        return <td key={key} className="fd-td"><StatusBadge status={p.status} /></td>;
+      case 'client': return <td key={key} className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>;
+      case 'status': return <td key={key} className="fd-td"><StatusBadge status={p.status} /></td>;
       case 'finalizedFees': return <td key={key} className="fd-td fd-td-num">{displayAmt(p.finalizedFees)}</td>;
-      case 'received':      return <td key={key} className="fd-td fd-td-num fd-num-blue">{displayAmt(p.fyReceivedFees)}</td>;
-      case 'trimityFees':   return <td key={key} className="fd-td fd-td-num fd-num-emerald">{displayAmt(p.fyTrimityFees ?? 0)}</td>;
-      case 'pending':       return <td key={key} className={`fd-td fd-td-num ${pending>0?'fd-num-orange':'fd-num-green'}`}>{displayAmt(pending)}</td>;
-      case 'profitMargin':  return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyProfitMargin)}</td>;
-      case 'drawing':       return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyDrawing)}</td>;
-      case 'documents':     return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyDocuments)}</td>;
-      case 'siteVisit':     return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fySiteVisit)}</td>;
+      case 'received': return <td key={key} className="fd-td fd-td-num fd-num-blue">{displayAmt(p.fyReceivedFees)}</td>;
+      case 'trimityFees': return <td key={key} className="fd-td fd-td-num fd-num-emerald">{displayAmt(p.fyTrimityFees ?? 0)}</td>;
+      case 'pending': return <td key={key} className={`fd-td fd-td-num ${pending > 0 ? 'fd-num-orange' : 'fd-num-green'}`}>{displayAmt(pending)}</td>;
+      case 'profitMargin': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyProfitMargin)}</td>;
+      case 'drawing': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyDrawing)}</td>;
+      case 'documents': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyDocuments)}</td>;
+      case 'siteVisit': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fySiteVisit)}</td>;
       case 'marketingMisc': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyMarketingAndMisc)}</td>;
-      case 'officeMgmt':    return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyOfficeManagement)}</td>;
+      case 'officeMgmt': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyOfficeManagement)}</td>;
       case 'associatePaid': return <td key={key} className="fd-td fd-td-num fd-meta">{displayAmt(p.fyAssociatePaid)}</td>;
-      case 'actions':       return (
+      case 'actions': return (
         <td key={key} className="fd-td fd-td-actions" onClick={(e) => e.stopPropagation()}>
           <button
             className="fd-action-btn fd-action-edit"
@@ -833,7 +833,7 @@ const OverviewTab = ({ projects, summary, expandedRows, toggleRow, showAmounts =
           </button>
         </td>
       );
-      default:              return null;
+      default: return null;
     }
   };
 
@@ -841,89 +841,89 @@ const OverviewTab = ({ projects, summary, expandedRows, toggleRow, showAmounts =
   const renderFoot = (key) => {
     switch (key) {
       case 'finalizedFees': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalFinalizedFees)}</strong></td>;
-      case 'received':      return <td key={key} className="fd-td fd-td-num fd-num-blue"><strong>{displayAmt(summary.totalReceivedFees)}</strong></td>;
-      case 'trimityFees':   return <td key={key} className="fd-td fd-td-num fd-num-emerald"><strong>{displayAmt(summary.totalTrimityFees)}</strong></td>;
-      case 'pending':       return <td key={key} className="fd-td fd-td-num fd-num-orange"><strong>{displayAmt(summary.pendingFees)}</strong></td>;
-      case 'profitMargin':  return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalProfitMargin)}</strong></td>;
-      case 'drawing':       return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalDrawing)}</strong></td>;
-      case 'documents':     return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalDocuments)}</strong></td>;
-      case 'siteVisit':     return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalSiteVisit)}</strong></td>;
+      case 'received': return <td key={key} className="fd-td fd-td-num fd-num-blue"><strong>{displayAmt(summary.totalReceivedFees)}</strong></td>;
+      case 'trimityFees': return <td key={key} className="fd-td fd-td-num fd-num-emerald"><strong>{displayAmt(summary.totalTrimityFees)}</strong></td>;
+      case 'pending': return <td key={key} className="fd-td fd-td-num fd-num-orange"><strong>{displayAmt(summary.pendingFees)}</strong></td>;
+      case 'profitMargin': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalProfitMargin)}</strong></td>;
+      case 'drawing': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalDrawing)}</strong></td>;
+      case 'documents': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalDocuments)}</strong></td>;
+      case 'siteVisit': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalSiteVisit)}</strong></td>;
       case 'marketingMisc': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalMarketingMisc)}</strong></td>;
-      case 'officeMgmt':    return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalOfficeManagement)}</strong></td>;
+      case 'officeMgmt': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalOfficeManagement)}</strong></td>;
       case 'associatePaid': return <td key={key} className="fd-td fd-td-num"><strong>{displayAmt(summary.totalAssociatePaid)}</strong></td>;
-      case 'actions':       return <td key={key} />;
-      default:              return <td key={key} />;
+      case 'actions': return <td key={key} />;
+      default: return <td key={key} />;
     }
   };
 
   return (
     <>
-    {/* Column manager bar */}
-    <div className="fd-col-mgr-bar">
-      <ColumnManager
-        colOrder={colOrder}
-        hiddenCols={hiddenCols}
-        onChange={updateColPrefs}
-        onReset={resetColPrefs}
-      />
-    </div>
+      {/* Column manager bar */}
+      <div className="fd-col-mgr-bar">
+        <ColumnManager
+          colOrder={colOrder}
+          hiddenCols={hiddenCols}
+          onChange={updateColPrefs}
+          onReset={resetColPrefs}
+        />
+      </div>
 
-    <div className="fd-table-wrapper">
-      <table className="fd-table">
-        <thead>
-          <tr>
-            <th className="fd-th fd-th-exp" />
-            <th className="fd-th fd-th-num">#</th>
-            <th className="fd-th fd-th-project">Project</th>
-            {visibleCols.map(c => (
-              <th key={c.key} className={`fd-th ${c.thCls}`}>{c.label}</th>
-            ))}
-          </tr>
-        </thead>
-        <tbody>
-          {pageProjects.map((p, i) => {
-            const isOpen = expandedRows.has(p._id);
-            return (
-              <React.Fragment key={p._id}>
-                <tr
-                  className={`fd-row ${isOpen ? 'fd-row-open' : ''}`}
-                  onClick={() => toggleRow(p._id)}
-                >
-                  <td className="fd-td fd-td-exp">
-                    {isOpen
-                      ? <FiChevronDown size={13} color="#2563eb" />
-                      : <FiChevronRight size={13} color="#94a3b8" />}
-                  </td>
-                  <td className="fd-td fd-td-num fd-meta">{pageStart + i + 1}</td>
-                  <td className="fd-td fd-td-project">
-                    <div className="fd-proj-num">{p.projectNumber}</div>
-                    <div className="fd-proj-name">{p.projectName}</div>
-                  </td>
-                  {visibleCols.map(c => renderCell(c.key, p))}
-                </tr>
-                {isOpen && (
-                  <tr className="fd-row-expanded">
-                    <td colSpan={totalColSpan} className="fd-td-expanded">
-                      <ExpandedDetail project={p} />
+      <div className="fd-table-wrapper">
+        <table className="fd-table">
+          <thead>
+            <tr>
+              <th className="fd-th fd-th-exp" />
+              <th className="fd-th fd-th-num">#</th>
+              <th className="fd-th fd-th-project">Project</th>
+              {visibleCols.map(c => (
+                <th key={c.key} className={`fd-th ${c.thCls}`}>{c.label}</th>
+              ))}
+            </tr>
+          </thead>
+          <tbody>
+            {pageProjects.map((p, i) => {
+              const isOpen = expandedRows.has(p._id);
+              return (
+                <React.Fragment key={p._id}>
+                  <tr
+                    className={`fd-row ${isOpen ? 'fd-row-open' : ''}`}
+                    onClick={() => toggleRow(p._id)}
+                  >
+                    <td className="fd-td fd-td-exp">
+                      {isOpen
+                        ? <FiChevronDown size={13} color="#2563eb" />
+                        : <FiChevronRight size={13} color="#94a3b8" />}
                     </td>
+                    <td className="fd-td fd-td-num fd-meta">{pageStart + i + 1}</td>
+                    <td className="fd-td fd-td-project">
+                      <div className="fd-proj-num">{p.projectNumber}</div>
+                      <div className="fd-proj-name">{p.projectName}</div>
+                    </td>
+                    {visibleCols.map(c => renderCell(c.key, p))}
                   </tr>
-                )}
-              </React.Fragment>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr className="fd-row-total">
-            <td /><td />
-            <td className="fd-td">
-              <strong>TOTAL — {summary.projectCount} project{summary.projectCount !== 1 ? 's' : ''}</strong>
-            </td>
-            {visibleCols.map(c => renderFoot(c.key))}
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-    <Pagination page={page} totalPages={totalPages} totalItems={projects.length} onPage={setPage} />
+                  {isOpen && (
+                    <tr className="fd-row-expanded">
+                      <td colSpan={totalColSpan} className="fd-td-expanded">
+                        <ExpandedDetail project={p} />
+                      </td>
+                    </tr>
+                  )}
+                </React.Fragment>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr className="fd-row-total">
+              <td /><td />
+              <td className="fd-td">
+                <strong>TOTAL — {summary.projectCount} project{summary.projectCount !== 1 ? 's' : ''}</strong>
+              </td>
+              {visibleCols.map(c => renderFoot(c.key))}
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={projects.length} onPage={setPage} />
     </>
   );
 };
@@ -935,13 +935,13 @@ const ExpandedDetail = ({ project: p }) => {
     .sort((a, b) => new Date(a.date) - new Date(b.date));
 
   const expenseItems = [
-    { label: 'Profit Margin', value: p.fyProfitMargin,       pct: p.profitMarginPercent,        color: '#10b981' },
-    { label: 'Drawing',       value: p.fyDrawing,            pct: p.drawingPercent,             color: '#3b82f6' },
-    { label: 'Documents',     value: p.fyDocuments,          pct: p.documentsPercent,           color: '#f59e0b' },
-    { label: 'Site Visit',    value: p.fySiteVisit,          pct: p.siteVisitPercent,           color: '#8b5cf6' },
-    { label: 'Mktg & Misc',   value: p.fyMarketingAndMisc,   pct: p.marketingAndMiscPercent,    color: '#ec4899' },
-    { label: 'Office Mgmt',   value: p.fyOfficeManagement,   pct: p.officeManagementPercent,    color: '#f97316' },
-    { label: 'Associates',    value: p.fyAssociatePaid,      pct: null,                         color: '#6b7280' },
+    { label: 'Profit Margin', value: p.fyProfitMargin, pct: p.profitMarginPercent, color: '#10b981' },
+    { label: 'Drawing', value: p.fyDrawing, pct: p.drawingPercent, color: '#3b82f6' },
+    { label: 'Documents', value: p.fyDocuments, pct: p.documentsPercent, color: '#f59e0b' },
+    { label: 'Site Visit', value: p.fySiteVisit, pct: p.siteVisitPercent, color: '#8b5cf6' },
+    { label: 'Mktg & Misc', value: p.fyMarketingAndMisc, pct: p.marketingAndMiscPercent, color: '#ec4899' },
+    { label: 'Office Mgmt', value: p.fyOfficeManagement, pct: p.officeManagementPercent, color: '#f97316' },
+    { label: 'Associates', value: p.fyAssociatePaid, pct: null, color: '#6b7280' },
   ].filter((e) => (e.value ?? 0) > 0);
 
   const base = p.fyTrimityFees || 1;
@@ -973,7 +973,7 @@ const ExpandedDetail = ({ project: p }) => {
               }, []).map(({ pay, idx, running }) => (
                 <tr key={idx}>
                   <td>{idx + 1}</td>
-                  <td>{pay.date ? new Date(pay.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' }) : '—'}</td>
+                  <td>{pay.date ? new Date(pay.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' }) : '—'}</td>
                   <td className="fd-num-blue"><strong>{fmtCurrency(pay.amount)}</strong></td>
                   <td><span className="fd-mode-badge">{pay.mode ?? '—'}</span></td>
                   <td className="fd-ref">{pay.chequeNeftNumber || '—'}</td>
@@ -1103,7 +1103,7 @@ const PaymentsTab = ({ projects, filterBank, setFilterBank }) => {
       const key = pay.referenceType || '— Not Specified';
       if (!map[key]) map[key] = { amount: 0, count: 0 };
       map[key].amount += pay.amount ?? 0;
-      map[key].count  += 1;
+      map[key].count += 1;
     });
     return Object.entries(map)
       .sort((a, b) => b[1].amount - a[1].amount)
@@ -1134,9 +1134,9 @@ const PaymentsTab = ({ projects, filterBank, setFilterBank }) => {
   if (!allRows.length) return <EmptyState label="No payment entries for the selected filters." />;
 
   const totalPages = Math.ceil(rows.length / PAGE_SIZE);
-  const pageStart  = (page - 1) * PAGE_SIZE;
-  const pageRows   = rows.slice(pageStart, pageStart + PAGE_SIZE);
-  const bankTotal  = rows.reduce((s, { pay }) => s + (pay.amount ?? 0), 0);
+  const pageStart = (page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(pageStart, pageStart + PAGE_SIZE);
+  const bankTotal = rows.reduce((s, { pay }) => s + (pay.amount ?? 0), 0);
 
   return (
     <>
@@ -1247,66 +1247,66 @@ const PaymentsTab = ({ projects, filterBank, setFilterBank }) => {
         <EmptyState label={`No payments found for "${filterBank}".`} />
       ) : (
         <>
-        <div className="fd-table-wrapper">
-          <table className="fd-table">
-            <thead>
-              <tr>
-                <th className="fd-th fd-th-num">#</th>
-                <th className="fd-th fd-th-project">Project</th>
-                <th className="fd-th">Client</th>
-                <th className="fd-th fd-th-num">Date</th>
-                <th className="fd-th fd-th-num fd-col-blue">Amount</th>
-                <th className="fd-th">Mode</th>
-                <th className="fd-th">Bank / Reference</th>
-                <th className="fd-th">Reference No.</th>
-                <th className="fd-th fd-th-num">% of Finalized</th>
-              </tr>
-            </thead>
-            <tbody>
-              {pageRows.map(({ p, pay, i }, rowIdx) => {
-                const pctOf = p.finalizedFees
-                  ? `${((pay.amount / p.finalizedFees) * 100).toFixed(1)}%`
-                  : '—';
-                const isMatch = filterBank !== 'all' && (pay.referenceType || '— Not Specified') === filterBank;
-                return (
-                  <tr key={`${p._id}-${i}`} className="fd-row" style={isMatch ? { background: '#eff6ff' } : {}}>
-                    <td className="fd-td fd-td-num fd-meta">{pageStart + rowIdx + 1}</td>
-                    <td className="fd-td fd-td-project">
-                      <button
-                        className="fd-proj-link"
-                        onClick={() => navigate(`/projects/${p._id}`, { state: { projectName: p.projectName } })}
-                        title="Open project"
-                      >
-                        <div className="fd-proj-num">{p.projectNumber}</div>
-                        <div className="fd-proj-name">{p.projectName} <FaExternalLinkAlt size={9} style={{opacity:0.5}} /></div>
-                      </button>
-                    </td>
-                    <td className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>
-                    <td className="fd-td fd-td-num">
-                      {pay.date
-                        ? new Date(pay.date).toLocaleDateString('en-IN', { day:'2-digit', month:'short', year:'numeric' })
-                        : '—'}
-                    </td>
-                    <td className="fd-td fd-td-num fd-num-blue">
-                      <strong>{fmtCurrency(pay.amount)}</strong>
-                    </td>
-                    <td className="fd-td">
-                      <span className="fd-mode-badge">{pay.mode ?? '—'}</span>
-                    </td>
-                    <td className="fd-td">
-                      {pay.referenceType
-                        ? <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 10, background: '#dbeafe', color: '#1d4ed8', fontWeight: 600 }}>{pay.referenceType}</span>
-                        : <span className="fd-meta">—</span>}
-                    </td>
-                    <td className="fd-td fd-ref">{pay.chequeNeftNumber || '—'}</td>
-                    <td className="fd-td fd-td-num fd-meta">{pctOf}</td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </div>
-        <Pagination page={page} totalPages={totalPages} totalItems={rows.length} onPage={setPage} />
+          <div className="fd-table-wrapper">
+            <table className="fd-table">
+              <thead>
+                <tr>
+                  <th className="fd-th fd-th-num">#</th>
+                  <th className="fd-th fd-th-project">Project</th>
+                  <th className="fd-th">Client</th>
+                  <th className="fd-th fd-th-num">Date</th>
+                  <th className="fd-th fd-th-num fd-col-blue">Amount</th>
+                  <th className="fd-th">Mode</th>
+                  <th className="fd-th">Bank / Reference</th>
+                  <th className="fd-th">Reference No.</th>
+                  <th className="fd-th fd-th-num">% of Finalized</th>
+                </tr>
+              </thead>
+              <tbody>
+                {pageRows.map(({ p, pay, i }, rowIdx) => {
+                  const pctOf = p.finalizedFees
+                    ? `${((pay.amount / p.finalizedFees) * 100).toFixed(1)}%`
+                    : '—';
+                  const isMatch = filterBank !== 'all' && (pay.referenceType || '— Not Specified') === filterBank;
+                  return (
+                    <tr key={`${p._id}-${i}`} className="fd-row" style={isMatch ? { background: '#eff6ff' } : {}}>
+                      <td className="fd-td fd-td-num fd-meta">{pageStart + rowIdx + 1}</td>
+                      <td className="fd-td fd-td-project">
+                        <button
+                          className="fd-proj-link"
+                          onClick={() => navigate(`/projects/${p._id}`, { state: { projectName: p.projectName } })}
+                          title="Open project"
+                        >
+                          <div className="fd-proj-num">{p.projectNumber}</div>
+                          <div className="fd-proj-name">{p.projectName} <FaExternalLinkAlt size={9} style={{ opacity: 0.5 }} /></div>
+                        </button>
+                      </td>
+                      <td className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>
+                      <td className="fd-td fd-td-num">
+                        {pay.date
+                          ? new Date(pay.date).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' })
+                          : '—'}
+                      </td>
+                      <td className="fd-td fd-td-num fd-num-blue">
+                        <strong>{fmtCurrency(pay.amount)}</strong>
+                      </td>
+                      <td className="fd-td">
+                        <span className="fd-mode-badge">{pay.mode ?? '—'}</span>
+                      </td>
+                      <td className="fd-td">
+                        {pay.referenceType
+                          ? <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 10, background: '#dbeafe', color: '#1d4ed8', fontWeight: 600 }}>{pay.referenceType}</span>
+                          : <span className="fd-meta">—</span>}
+                      </td>
+                      <td className="fd-td fd-ref">{pay.chequeNeftNumber || '—'}</td>
+                      <td className="fd-td fd-td-num fd-meta">{pctOf}</td>
+                    </tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+          <Pagination page={page} totalPages={totalPages} totalItems={rows.length} onPage={setPage} />
         </>
       )}
     </>
@@ -1339,7 +1339,7 @@ const AssociatesTab = ({ projects, filterBank, setFilterBank }) => {
       if (!map[bank]) map[bank] = { amount: 0, count: 0 };
       if (a.amountPaid > 0) {
         map[bank].amount += a.amountPaid ?? 0;
-        map[bank].count  += 1;
+        map[bank].count += 1;
       }
     });
     return Object.entries(map)
@@ -1353,12 +1353,12 @@ const AssociatesTab = ({ projects, filterBank, setFilterBank }) => {
   if (!rows.length) return <EmptyState label="No associate allocations for the selected filters." />;
 
   const totalPages = Math.ceil(rows.length / PAGE_SIZE);
-  const pageStart  = (page - 1) * PAGE_SIZE;
-  const pageRows   = rows.slice(pageStart, pageStart + PAGE_SIZE);
+  const pageStart = (page - 1) * PAGE_SIZE;
+  const pageRows = rows.slice(pageStart, pageStart + PAGE_SIZE);
 
-  const totAlloc   = rows.reduce((s, r) => s + r.alloc,             0);
-  const totPaid    = rows.reduce((s, r) => s + (r.a.amountPaid??0), 0);
-  const totPending = rows.reduce((s, r) => s + r.pending,           0);
+  const totAlloc = rows.reduce((s, r) => s + r.alloc, 0);
+  const totPaid = rows.reduce((s, r) => s + (r.a.amountPaid ?? 0), 0);
+  const totPending = rows.reduce((s, r) => s + r.pending, 0);
 
   return (
     <>
@@ -1388,92 +1388,92 @@ const AssociatesTab = ({ projects, filterBank, setFilterBank }) => {
         </div>
       )}
 
-    <div className="fd-table-wrapper">
-      <table className="fd-table">
-        <thead>
-          <tr>
-            <th className="fd-th fd-th-num">#</th>
-            <th className="fd-th fd-th-project">Project</th>
-            <th className="fd-th">Client</th>
-            <th className="fd-th">Associate</th>
-            <th className="fd-th">Company</th>
-            <th className="fd-th fd-th-num">% Share</th>
-            <th className="fd-th fd-th-num fd-col-blue">Allocated</th>
-            <th className="fd-th fd-th-num fd-col-green">Paid</th>
-            <th className="fd-th fd-th-num fd-col-orange">Pending</th>
-            <th className="fd-th">Payment Bank</th>
-            <th className="fd-th">Payment Status</th>
-          </tr>
-        </thead>
-        <tbody>
-          {pageRows.map(({ p, a, alloc, paid, pending }, i) => {
-            const isPaid = pending === 0 && alloc > 0;
-            return (
-              <tr key={`${p._id}-${a._id ?? i}`} className="fd-row">
-                <td className="fd-td fd-td-num fd-meta">{pageStart + i + 1}</td>
-                <td className="fd-td fd-td-project">
-                  <button
-                    className="fd-proj-link"
-                    onClick={() => navigate(`/projects/${p._id}`, { state: { projectName: p.projectName } })}
-                    title="Open project"
-                  >
-                    <div className="fd-proj-num">{p.projectNumber}</div>
-                    <div className="fd-proj-name">{p.projectName} <FaExternalLinkAlt size={9} style={{opacity:0.5}} /></div>
-                  </button>
-                </td>
-                <td className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>
-                <td className="fd-td"><strong>{a.associateId?.name ?? '—'}</strong></td>
-                <td className="fd-td fd-td-client">{a.associateId?.company ?? '—'}</td>
-                <td className="fd-td fd-td-num fd-meta">{a.percentage ?? 0}%</td>
-                <td className="fd-td fd-td-num fd-num-blue">{fmtCurrency(Math.round(alloc))}</td>
-                <td className="fd-td fd-td-num fd-num-green"><strong>{fmtCurrency(paid)}</strong></td>
-                <td className={`fd-td fd-td-num ${pending > 0 ? 'fd-num-orange' : 'fd-num-green'}`}>
-                  {fmtCurrency(Math.round(pending))}
-                </td>
-                <td className="fd-td">
-                  {a.paymentGivenBank
-                    ? <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 10, background: '#f3e8ff', color: '#7c3aed', fontWeight: 600 }}>{a.paymentGivenBank}</span>
-                    : <span className="fd-meta">—</span>}
-                </td>
-                <td className="fd-td">
-                  <span className={`fd-assoc-status ${isPaid ? 'a-paid' : pending > 0 ? 'a-partial' : 'a-nil'}`}>
-                    {isPaid ? '✓ Paid' : pending > 0 ? '⏳ Partial' : '— Nil'}
-                  </span>
-                </td>
-              </tr>
-            );
-          })}
-        </tbody>
-        <tfoot>
-          <tr className="fd-row-total">
-            <td /><td /><td /><td /><td />
-            <td className="fd-td"><strong>TOTAL</strong></td>
-            <td className="fd-td fd-td-num fd-num-blue"><strong>{fmtCurrency(Math.round(totAlloc))}</strong></td>
-            <td className="fd-td fd-td-num fd-num-green"><strong>{fmtCurrency(totPaid)}</strong></td>
-            <td className="fd-td fd-td-num fd-num-orange"><strong>{fmtCurrency(Math.round(totPending))}</strong></td>
-            <td /><td />
-          </tr>
-        </tfoot>
-      </table>
-    </div>
-    <Pagination page={page} totalPages={totalPages} totalItems={rows.length} onPage={setPage} />
+      <div className="fd-table-wrapper">
+        <table className="fd-table">
+          <thead>
+            <tr>
+              <th className="fd-th fd-th-num">#</th>
+              <th className="fd-th fd-th-project">Project</th>
+              <th className="fd-th">Client</th>
+              <th className="fd-th">Associate</th>
+              <th className="fd-th">Company</th>
+              <th className="fd-th fd-th-num">% Share</th>
+              <th className="fd-th fd-th-num fd-col-blue">Allocated</th>
+              <th className="fd-th fd-th-num fd-col-green">Paid</th>
+              <th className="fd-th fd-th-num fd-col-orange">Pending</th>
+              <th className="fd-th">Payment Bank</th>
+              <th className="fd-th">Payment Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {pageRows.map(({ p, a, alloc, paid, pending }, i) => {
+              const isPaid = pending === 0 && alloc > 0;
+              return (
+                <tr key={`${p._id}-${a._id ?? i}`} className="fd-row">
+                  <td className="fd-td fd-td-num fd-meta">{pageStart + i + 1}</td>
+                  <td className="fd-td fd-td-project">
+                    <button
+                      className="fd-proj-link"
+                      onClick={() => navigate(`/projects/${p._id}`, { state: { projectName: p.projectName } })}
+                      title="Open project"
+                    >
+                      <div className="fd-proj-num">{p.projectNumber}</div>
+                      <div className="fd-proj-name">{p.projectName} <FaExternalLinkAlt size={9} style={{ opacity: 0.5 }} /></div>
+                    </button>
+                  </td>
+                  <td className="fd-td fd-td-client">{p.clientId?.name ?? '—'}</td>
+                  <td className="fd-td"><strong>{a.associateId?.name ?? '—'}</strong></td>
+                  <td className="fd-td fd-td-client">{a.associateId?.company ?? '—'}</td>
+                  <td className="fd-td fd-td-num fd-meta">{a.percentage ?? 0}%</td>
+                  <td className="fd-td fd-td-num fd-num-blue">{fmtCurrency(Math.round(alloc))}</td>
+                  <td className="fd-td fd-td-num fd-num-green"><strong>{fmtCurrency(paid)}</strong></td>
+                  <td className={`fd-td fd-td-num ${pending > 0 ? 'fd-num-orange' : 'fd-num-green'}`}>
+                    {fmtCurrency(Math.round(pending))}
+                  </td>
+                  <td className="fd-td">
+                    {a.paymentGivenBank
+                      ? <span style={{ fontSize: 12, padding: '2px 8px', borderRadius: 10, background: '#f3e8ff', color: '#7c3aed', fontWeight: 600 }}>{a.paymentGivenBank}</span>
+                      : <span className="fd-meta">—</span>}
+                  </td>
+                  <td className="fd-td">
+                    <span className={`fd-assoc-status ${isPaid ? 'a-paid' : pending > 0 ? 'a-partial' : 'a-nil'}`}>
+                      {isPaid ? '✓ Paid' : pending > 0 ? '⏳ Partial' : '— Nil'}
+                    </span>
+                  </td>
+                </tr>
+              );
+            })}
+          </tbody>
+          <tfoot>
+            <tr className="fd-row-total">
+              <td /><td /><td /><td /><td />
+              <td className="fd-td"><strong>TOTAL</strong></td>
+              <td className="fd-td fd-td-num fd-num-blue"><strong>{fmtCurrency(Math.round(totAlloc))}</strong></td>
+              <td className="fd-td fd-td-num fd-num-green"><strong>{fmtCurrency(totPaid)}</strong></td>
+              <td className="fd-td fd-td-num fd-num-orange"><strong>{fmtCurrency(Math.round(totPending))}</strong></td>
+              <td /><td />
+            </tr>
+          </tfoot>
+        </table>
+      </div>
+      <Pagination page={page} totalPages={totalPages} totalItems={rows.length} onPage={setPage} />
     </>
   );
 };
 
 // ─── Export Modal ────────────────────────────────────────────────────────────
 const ExportModal = ({ projects, filterFY, onClose, showError }) => {
-  const [format,      setFormat]      = useState('excel');
+  const [format, setFormat] = useState('excel');
   const [selectedIds, setSelectedIds] = useState(() => new Set(projects.map(p => p._id)));
-  const [selCols,     setSelCols]     = useState(() => new Set(EXPORT_COL_DEFS.map(c => c.key)));
-  const [recSearch,   setRecSearch]   = useState('');
-  const [exporting,   setExporting]   = useState(false);
+  const [selCols, setSelCols] = useState(() => new Set(EXPORT_COL_DEFS.map(c => c.key)));
+  const [recSearch, setRecSearch] = useState('');
+  const [exporting, setExporting] = useState(false);
 
   const visibleProjects = projects.filter(p => {
     if (!recSearch.trim()) return true;
     const q = recSearch.toLowerCase();
     return (
-      (p.projectName   ?? '').toLowerCase().includes(q) ||
+      (p.projectName ?? '').toLowerCase().includes(q) ||
       (p.projectNumber ?? '').toLowerCase().includes(q) ||
       (p.clientId?.name ?? '').toLowerCase().includes(q)
     );
@@ -1486,7 +1486,7 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
     setSelectedIds(prev => {
       const next = new Set(prev);
       if (allVisible) visibleProjects.forEach(p => next.delete(p._id));
-      else            visibleProjects.forEach(p => next.add(p._id));
+      else visibleProjects.forEach(p => next.add(p._id));
       return next;
     });
   };
@@ -1507,11 +1507,11 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
     });
   };
 
-  const selectAllCols    = () => setSelCols(new Set(EXPORT_COL_DEFS.map(c => c.key)));
+  const selectAllCols = () => setSelCols(new Set(EXPORT_COL_DEFS.map(c => c.key)));
   const requiredOnlyCols = () => setSelCols(new Set(EXPORT_COL_DEFS.filter(c => c.required).map(c => c.key)));
 
   const selectedProjects = projects.filter(p => selectedIds.has(p._id));
-  const orderedCols      = EXPORT_COL_DEFS.filter(c => selCols.has(c.key));
+  const orderedCols = EXPORT_COL_DEFS.filter(c => selCols.has(c.key));
 
   const doExcelExport = (rows, cols, filename) => {
     const wb = XLSX.utils.book_new();
@@ -1549,8 +1549,8 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
           return NUMERIC_EXPORT_KEYS.has(c.key) ? fmt(v) : v;
         }),
       ]),
-      styles            : { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' },
-      headStyles        : { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
+      styles: { fontSize: 7.5, cellPadding: 4, overflow: 'linebreak' },
+      headStyles: { fillColor: [37, 99, 235], textColor: 255, fontStyle: 'bold' },
       alternateRowStyles: { fillColor: [248, 250, 252] },
     });
     doc.save(`${filename}.pdf`);
@@ -1558,13 +1558,13 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
 
   const doExport = () => {
     if (!selectedProjects.length) { showError('Please select at least one record.'); return; }
-    if (!orderedCols.length)      { showError('Please select at least one column.');  return; }
+    if (!orderedCols.length) { showError('Please select at least one column.'); return; }
     setExporting(true);
-    const fyLabel  = filterFY !== 'all' ? `_FY${filterFY}` : '';
+    const fyLabel = filterFY !== 'all' ? `_FY${filterFY}` : '';
     const filename = `FinancialExport${fyLabel}_${new Date().toISOString().slice(0, 10)}`;
     try {
       if (format === 'excel') doExcelExport(selectedProjects, orderedCols, filename);
-      else                    doPDFExport(selectedProjects, orderedCols, filename);
+      else doPDFExport(selectedProjects, orderedCols, filename);
       onClose();
     } catch (err) {
       showError(`Export failed: ${err.message}`);
@@ -1588,7 +1588,7 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
           <span className="fd-export-sect-lbl">Format:</span>
           {[
             { value: 'excel', icon: '📗', label: 'Excel (.xlsx)' },
-            { value: 'pdf',   icon: '📄', label: 'PDF (.pdf)'   },
+            { value: 'pdf', icon: '📄', label: 'PDF (.pdf)' },
           ].map(f => (
             <label key={f.value} className={`fd-export-fmt-opt ${format === f.value ? 'active' : ''}`}>
               <input
@@ -1638,7 +1638,7 @@ const ExportModal = ({ projects, filterFY, onClose, showError }) => {
             </div>
             <div className="fd-export-search-row">
               <svg className="fd-export-search-icon" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
+                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z" />
               </svg>
               <input
                 className="fd-export-rec-search"
