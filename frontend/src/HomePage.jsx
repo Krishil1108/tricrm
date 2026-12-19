@@ -1,553 +1,512 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { Plus, X } from 'lucide-react';
 import Calendar from './Calendar';
-import { useCompany } from './CompanyContext';
-import { useAuth } from './contexts/AuthContext';
-import { useToast } from './context/ToastContext';
 import ActionModal from './components/ActionModal';
-import ActivitySection from './components/ActivitySection';
 import Watermark from './components/Watermark';
-import { StatCard } from './components/ui/DataDisplay';
-import { Button } from './components/ui/Button';
-import axios from 'axios';
+import HeroCashCard from './components/dashboard/HeroCashCard';
+import AttentionList from './components/dashboard/AttentionList';
+import WeekStrip from './components/dashboard/WeekStrip';
+import TrendChart from './components/dashboard/TrendChart';
+import ActivityFeed from './components/dashboard/ActivityFeed';
+import TopClientsBar from './components/dashboard/TopClientsBar';
+import { formatIndianCompact } from './components/dashboard/formatters';
+import { useAuth } from './contexts/AuthContext';
 import API_BASE_URL from './config/api';
+import { getAuthHeader } from './utils/api';
 import clientCache from './utils/clientCache';
 import { dataEventManager, DATA_TYPES } from './services/dataEventManager';
-import './CRMDashboard.css';
+import FinanceService from './services/FinanceService';
+import ActivityService from './services/ActivityService';
+import './components/dashboard/HomeDashboard.css';
+
+const buildMonthlyCollectionsSeries = (projects = []) => {
+  const now = new Date();
+  const buckets = [];
+  const bucketMap = new Map();
+
+  for (let i = 11; i >= 0; i--) {
+    const d = new Date(now.getFullYear(), now.getMonth() - i, 1);
+    const key = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
+    const bucket = {
+      key,
+      shortLabel: d.toLocaleDateString('en-IN', { month: 'short' }),
+      label: d.toLocaleDateString('en-IN', { month: 'short', year: 'numeric' }),
+      amount: 0
+    };
+    buckets.push(bucket);
+    bucketMap.set(key, bucket);
+  }
+
+  projects.forEach((proj) => {
+    const payments = Array.isArray(proj.payments) ? proj.payments : [];
+    payments.forEach((pay) => {
+      const amt = Number(pay?.amount) || 0;
+      if (amt <= 0 || !pay?.date) return;
+      const pd = new Date(pay.date);
+      if (isNaN(pd)) return;
+      const key = `${pd.getFullYear()}-${String(pd.getMonth() + 1).padStart(2, '0')}`;
+      const bucket = bucketMap.get(key);
+      if (bucket) {
+        bucket.amount += amt;
+      }
+    });
+  });
+
+  return buckets;
+};
+
+const buildTopClients = (projects = []) => {
+  const map = new Map();
+  projects.forEach((proj) => {
+    const clientObj = proj.clientId && typeof proj.clientId === 'object' ? proj.clientId : null;
+    const id = clientObj?._id || proj.clientId || proj.clientName || 'unknown';
+    const name = clientObj?.name || clientObj?.companyName || proj.clientName || 'Unnamed client';
+    const revenue = Number(proj.totalReceivedFees) || 0;
+    if (revenue <= 0) return;
+
+    const existing = map.get(String(id)) || {
+      id: clientObj?._id || null,
+      name,
+      revenue: 0,
+      projectCount: 0
+    };
+    existing.revenue += revenue;
+    existing.projectCount += 1;
+    map.set(String(id), existing);
+  });
+
+  return Array.from(map.values())
+    .sort((a, b) => b.revenue - a.revenue)
+    .slice(0, 5);
+};
 
 const HomePage = () => {
-  const { companyInfo } = useCompany();
-  const { canViewStats, canViewAmounts, hasPermission } = useAuth();
-  const { showSuccess } = useToast();
   const navigate = useNavigate();
-  const [isModalOpen, setIsModalOpen] = useState(false);
+  const { hasPermission, hasModuleAccess, canViewStats, canViewAmounts } = useAuth();
+
+  // Modal states
   const [selectedDate, setSelectedDate] = useState(null);
-  const [searchTerm, setSearchTerm] = useState('');
-  const [recentSearches, setRecentSearches] = useState(() => {
+  const [isModalOpen, setIsModalOpen] = useState(false);
+  const [isCalendarOpen, setIsCalendarOpen] = useState(false);
+
+  // Hero stats
+  const [stats, setStats] = useState({
+    totalProjects: 0,
+    totalClients: 0,
+    totalAssociates: 0,
+    totalExpenses: 0,
+    totalRevenue: 0,
+    pendingAmount: 0,
+    loading: true,
+    error: null
+  });
+
+  // Finance-derived data (trend, top clients, pending projects)
+  const [financeData, setFinanceData] = useState({
+    monthlySeries: [],
+    topClients: [],
+    pendingProjectsCount: 0,
+    pendingReceiptsTotal: 0,
+    loading: true,
+    error: null
+  });
+
+  // Meetings / Week events
+  const [meetings, setMeetings] = useState([]);
+  const [meetingsLoading, setMeetingsLoading] = useState(true);
+  const [meetingsError, setMeetingsError] = useState(null);
+
+  // Expenses pending approval
+  const [pendingExpensesCount, setPendingExpensesCount] = useState(0);
+
+  // Activities
+  const [activities, setActivities] = useState([]);
+  const [activitiesLoading, setActivitiesLoading] = useState(true);
+  const [activitiesError, setActivitiesError] = useState(null);
+
+  const fetchStats = useCallback(async (forceRefresh = false) => {
     try {
-      return JSON.parse(localStorage.getItem('tricrm_recent_searches') || '[]');
-    } catch (e) {
-      return [];
-    }
-  });
-  const [isEditingCompany, setIsEditingCompany] = useState(false);
-  const [searchResults, setSearchResults] = useState({ clients: [], projects: [], associates: [] });
-  const [isSearching, setIsSearching] = useState(false);
-  const [showSearchResults, setShowSearchResults] = useState(false);
-  const [stats, setStats] = useState(() => {
-    const cached = clientCache.get('home_dashboard_stats');
-    if (cached) {
-      return { ...cached, loading: false };
-    }
-    return {
-      totalProjects: 0,
-      totalClients: 0,
-      totalAssociates: 0,
-      totalExpenses: 0,
-      totalRevenue: 0,
-      pendingAmount: 0,
-      trends: { thisMonthProjects: 0, lastMonthProjects: 0, projectDeltaPct: 0 },
-      loading: true
-    };
-  });
+      setStats((prev) => ({ ...prev, loading: true, error: null }));
+      const data = await clientCache.fetchWithCache(
+        'dashboard-stats',
+        async () => {
+          const response = await fetch(`${API_BASE_URL}/dashboard-stats`, {
+            headers: getAuthHeader()
+          });
+          if (!response.ok) {
+            throw new Error(`HTTP ${response.status}`);
+          }
+          const result = await response.json();
+          return result.data || result;
+        },
+        { forceRefresh }
+      );
 
-  const handleDateSelect = (date) => {
-    setSelectedDate(date);
-    setIsModalOpen(true);
-  };
+      setStats({
+        totalProjects: data.totalProjects || 0,
+        totalClients: data.totalClients || 0,
+        totalAssociates: data.totalAssociates || 0,
+        totalExpenses: data.totalExpenses || 0,
+        totalRevenue: data.totalRevenue || 0,
+        pendingAmount: data.pendingAmount || 0,
+        loading: false,
+        error: null
+      });
+    } catch (err) {
+      console.error('Error fetching dashboard stats:', err);
+      setStats((prev) => ({
+        ...prev,
+        loading: false,
+        error: 'Could not load dashboard metrics.'
+      }));
+    }
+  }, []);
 
-  const handleCloseModal = () => {
-    setIsModalOpen(false);
-    setSelectedDate(null);
-  };
+  const fetchProjectsData = useCallback(async (forceRefresh = false) => {
+    if (!hasModuleAccess('finance')) {
+      setFinanceData((prev) => ({ ...prev, loading: false }));
+      return;
+    }
+    try {
+      setFinanceData((prev) => ({ ...prev, loading: true, error: null }));
+      const res = await FinanceService.getAllProjects({}, { forceRefresh });
+      const projects = Array.isArray(res) ? res : (res?.data || res?.projects || []);
+
+      const pendingProjects = projects.filter((p) => {
+        const finalized = Number(p.finalizedFees) || 0;
+        const received = Number(p.totalReceivedFees) || 0;
+        return finalized > received && p.status !== 'cancelled';
+      });
+      const pendingTotal = pendingProjects.reduce(
+        (sum, p) => sum + Math.max(0, (Number(p.finalizedFees) || 0) - (Number(p.totalReceivedFees) || 0)),
+        0
+      );
+
+      setFinanceData({
+        monthlySeries: buildMonthlyCollectionsSeries(projects),
+        topClients: buildTopClients(projects),
+        pendingProjectsCount: pendingProjects.length,
+        pendingReceiptsTotal: pendingTotal,
+        loading: false,
+        error: null
+      });
+    } catch (err) {
+      console.error('Error fetching finance projects for dashboard:', err);
+      setFinanceData((prev) => ({
+        ...prev,
+        loading: false,
+        error: 'Could not load project collections.'
+      }));
+    }
+  }, [hasModuleAccess]);
+
+  const fetchMeetings = useCallback(async () => {
+    try {
+      setMeetingsLoading(true);
+      setMeetingsError(null);
+      const response = await fetch(`${API_BASE_URL}/meetings?limit=30&sort=dateTime`, {
+        headers: getAuthHeader()
+      });
+      if (!response.ok) {
+        throw new Error(`HTTP ${response.status}`);
+      }
+      const data = await response.json();
+      setMeetings(Array.isArray(data?.meetings) ? data.meetings : []);
+    } catch (err) {
+      console.error('Error fetching meetings:', err);
+      setMeetings([]);
+      setMeetingsError('Could not load schedule.');
+    } finally {
+      setMeetingsLoading(false);
+    }
+  }, []);
+
+  const fetchPendingExpenses = useCallback(async () => {
+    if (!hasModuleAccess('expenses')) return;
+    try {
+      const response = await fetch(`${API_BASE_URL}/expenses?limit=100`, {
+        headers: getAuthHeader()
+      });
+      if (!response.ok) return;
+      const payload = await response.json();
+      const list = Array.isArray(payload) ? payload : (payload?.data || payload?.expenses || []);
+      const pending = list.filter(
+        (e) => e.status === 'pending' || e.approvalStatus === 'pending'
+      );
+      setPendingExpensesCount(pending.length);
+    } catch {
+      setPendingExpensesCount(0);
+    }
+  }, [hasModuleAccess]);
+
+  const fetchActivities = useCallback(async () => {
+    try {
+      setActivitiesLoading(true);
+      setActivitiesError(null);
+      const data = await ActivityService.getRecentActivities(6);
+      if (Array.isArray(data)) {
+        setActivities(data.map((a) => ActivityService.formatActivityDescription(a)));
+      } else {
+        setActivities([]);
+      }
+    } catch (err) {
+      console.error('Error fetching activities:', err);
+      setActivities([]);
+      setActivitiesError('Could not load recent activity.');
+    } finally {
+      setActivitiesLoading(false);
+    }
+  }, []);
 
   useEffect(() => {
-    const fetchDashboardStats = async (forceRefresh = false) => {
-      try {
-        const token = localStorage.getItem('token');
-        if (forceRefresh) {
-          clientCache.invalidate('home_dashboard_stats');
-        }
-        
-        // Use clientCache with SWR
-        const data = await clientCache.fetchWithCache('home_dashboard_stats', async () => {
-          const response = await axios.get(`${API_BASE_URL}/dashboard-stats`, {
-            headers: { Authorization: `Bearer ${token}` }
-          });
-          return {
-            totalProjects: response.data.data.totalProjects || 0,
-            totalClients: response.data.data.totalClients || 0,
-            totalAssociates: response.data.data.totalAssociates || 0,
-            totalExpenses: response.data.data.totalExpenses || 0,
-            totalRevenue: response.data.data.totalRevenue || 0,
-            pendingAmount: response.data.data.pendingAmount || 0,
-            trends: response.data.data.trends || { thisMonthProjects: 0, lastMonthProjects: 0, projectDeltaPct: 0 }
-          };
-        }, { force: forceRefresh });
+    fetchStats();
+    fetchProjectsData();
+    fetchMeetings();
+    fetchPendingExpenses();
+    fetchActivities();
 
-        if (data) {
-          setStats({
-            ...data,
-            loading: false
-          });
-        }
-      } catch (error) {
-        console.error('Error fetching dashboard stats:', error);
-        setStats(prev => ({ ...prev, loading: false }));
-      }
+    const refreshAll = () => {
+      fetchStats(true);
+      fetchProjectsData(true);
+      fetchPendingExpenses();
+      fetchActivities();
     };
 
-    fetchDashboardStats();
+    const unsubClients = dataEventManager.subscribe(DATA_TYPES.CLIENTS, refreshAll);
+    const unsubAssociates = dataEventManager.subscribe(DATA_TYPES.ASSOCIATES, refreshAll);
+    const unsubProjects = dataEventManager.subscribe(DATA_TYPES.PROJECTS, refreshAll);
+    const unsubExpenses = dataEventManager.subscribe(DATA_TYPES.EXPENSES, refreshAll);
 
-    // Real-time synchronization across modules
-    const unsubClients = dataEventManager.subscribe(DATA_TYPES.CLIENTS, () => fetchDashboardStats(true));
-    const unsubAssociates = dataEventManager.subscribe(DATA_TYPES.ASSOCIATES, () => fetchDashboardStats(true));
-    const unsubProjects = dataEventManager.subscribe(DATA_TYPES.PROJECTS, () => fetchDashboardStats(true));
-    const unsubExpenses = dataEventManager.subscribe(DATA_TYPES.EXPENSES, () => fetchDashboardStats(true));
+    const handleActivityEvt = () => fetchActivities();
+    const handleMeetingEvt = () => {
+      fetchMeetings();
+      fetchActivities();
+    };
+
+    window.addEventListener('activityUpdated', handleActivityEvt);
+    window.addEventListener('clientAdded', handleActivityEvt);
+    window.addEventListener('noteAdded', handleActivityEvt);
+    window.addEventListener('meetingScheduled', handleMeetingEvt);
 
     return () => {
       unsubClients();
       unsubAssociates();
       unsubProjects();
       unsubExpenses();
+      window.removeEventListener('activityUpdated', handleActivityEvt);
+      window.removeEventListener('clientAdded', handleActivityEvt);
+      window.removeEventListener('noteAdded', handleActivityEvt);
+      window.removeEventListener('meetingScheduled', handleMeetingEvt);
     };
-  }, []);
+  }, [fetchStats, fetchProjectsData, fetchMeetings, fetchPendingExpenses, fetchActivities]);
 
-  const handleSearch = async (query = searchTerm) => {
-    const term = (query || '').trim();
-    if (!term) {
-      setShowSearchResults(false);
-      return;
-    }
-
-    // Persist to recent searches (deduplicated, keep top 6)
-    setRecentSearches(prev => {
-      const updated = [term, ...prev.filter(s => s.toLowerCase() !== term.toLowerCase())].slice(0, 6);
-      try {
-        localStorage.setItem('tricrm_recent_searches', JSON.stringify(updated));
-      } catch (e) {}
-      return updated;
+  // Build real Needs Attention items
+  const attentionItems = [];
+  if (financeData.pendingProjectsCount > 0) {
+    const compact = formatIndianCompact(financeData.pendingReceiptsTotal);
+    attentionItems.push({
+      id: 'pending-receipts',
+      tone: 'overdue',
+      badge: 'Overdue',
+      label: `${financeData.pendingProjectsCount} projects with ${compact.numberPart}${compact.unit ? ` ${compact.unit}` : ''} pending`,
+      actionLabel: 'Review',
+      path: '/projects'
     });
+  }
 
-    setIsSearching(true);
-    try {
-      const token = localStorage.getItem('token');
+  const now = new Date();
+  const nextWeek = new Date();
+  nextWeek.setDate(now.getDate() + 7);
+  const weekMeetingsCount = meetings.filter((m) => {
+    const d = new Date(m.dateTime || m.date);
+    return !isNaN(d) && d >= now && d <= nextWeek && m.status !== 'cancelled';
+  }).length;
 
-      // Use optimized search endpoint - searches on backend instead of fetching all data
-      const response = await axios.get(`${API_BASE_URL}/search`, {
-        params: { q: term },
-        headers: { Authorization: `Bearer ${token}` }
-      });
+  if (weekMeetingsCount > 0) {
+    attentionItems.push({
+      id: 'week-schedule',
+      tone: 'week',
+      badge: 'This week',
+      label: `${weekMeetingsCount} scheduled ${weekMeetingsCount === 1 ? 'meeting' : 'meetings'} in the next 7 days`,
+      actionLabel: 'Open',
+      onClick: () => setIsCalendarOpen(true)
+    });
+  }
 
-      setSearchResults({
-        clients: response.data.data.clients || [],
-        projects: response.data.data.projects || [],
-        associates: response.data.data.associates || []
-      });
-      setShowSearchResults(true);
-    } catch (error) {
-      console.error('Error searching:', error);
-    } finally {
-      setIsSearching(false);
+  if (pendingExpensesCount > 0) {
+    attentionItems.push({
+      id: 'pending-expenses',
+      tone: 'approval',
+      badge: 'Approval',
+      label: `${pendingExpensesCount} ${pendingExpensesCount === 1 ? 'expense' : 'expenses'} awaiting approval`,
+      actionLabel: 'Review',
+      path: '/expenses'
+    });
+  }
+
+  const quickActions = [
+    hasModuleAccess('finance') && {
+      label: 'Project',
+      onClick: () => navigate('/projects', { state: { openAddModal: true } })
+    },
+    hasModuleAccess('clients') && {
+      label: 'Client',
+      onClick: () => navigate('/clients', { state: { openAddModal: true } })
+    },
+    hasModuleAccess('expenses') && {
+      label: 'Expense',
+      onClick: () => navigate('/expenses', { state: { openAddModal: true } })
+    },
+    {
+      label: 'Note',
+      onClick: () => navigate('/notes', { state: { openAddModal: true } })
     }
+  ].filter(Boolean);
+
+  const handleDateSelect = (date) => {
+    setSelectedDate(date);
+    setIsCalendarOpen(false);
+    setIsModalOpen(true);
   };
 
-  const handleSelectRecentSearch = (term) => {
-    setSearchTerm(term);
-    handleSearch(term);
-  };
-
-  const handleClearRecentSearches = () => {
-    setRecentSearches([]);
-    localStorage.removeItem('tricrm_recent_searches');
-  };
-
-  const handleSearchKeyPress = (e) => {
-    if (e.key === 'Enter') {
-      handleSearch();
-    }
-  };
-
-  const handleSearchChange = (e) => {
-    setSearchTerm(e.target.value);
-    if (!e.target.value.trim()) {
-      setShowSearchResults(false);
-    }
-  };
-
-  const formatCurrency = (amount) => {
-    return new Intl.NumberFormat('en-IN', {
-      style: 'currency',
-      currency: 'INR',
-      maximumFractionDigits: 0
-    }).format(amount);
-  };
-
-  const renderQuickActions = () => {
-    const thisMonth = stats.trends?.thisMonthProjects ?? 0;
-    const lastMonth = stats.trends?.lastMonthProjects ?? 0;
-    const delta = stats.trends?.projectDeltaPct ?? 0;
-    const projectTrendLabel =
-      lastMonth === 0
-        ? (thisMonth > 0 ? `${thisMonth} new project${thisMonth > 1 ? 's' : ''} this month` : 'No new projects this month')
-        : delta === 0
-        ? `No change vs last month (${thisMonth} new)`
-        : `${delta > 0 ? '▲' : '▼'} ${Math.abs(delta)}% new projects vs last month`;
-
-    return (
-      <div className="quick-actions-section">
-        <div className="section-header home-kpi-header">
-          <h3>Executive Snapshot</h3>
-          <Button variant="ghost" size="sm" onClick={() => navigate('/finance')}>
-            Open Finance Overview →
-          </Button>
-        </div>
-        <div className="home-kpi-grid">
-          <div className="home-kpi-clickable" onClick={() => navigate('/finance')}>
-            <StatCard
-              label="Revenue Received"
-              value={formatCurrency(stats.totalRevenue || 0)}
-              trend="Collected across all projects"
-              accent="success"
-            />
-          </div>
-          <div className="home-kpi-clickable" onClick={() => navigate('/projects')}>
-            <StatCard
-              label="Pending Receipts"
-              value={formatCurrency(stats.pendingAmount || 0)}
-              trend={`${stats.totalProjects || 0} total · ${projectTrendLabel}`}
-              accent="warning"
-            />
-          </div>
-          <div className="home-kpi-clickable" onClick={() => navigate('/associates')}>
-            <StatCard
-              label="Active Associates"
-              value={stats.totalAssociates || 0}
-              trend={`${stats.totalClients || 0} active clients`}
-              accent="primary"
-            />
-          </div>
-          <div className="home-kpi-clickable" onClick={() => navigate('/expenses')}>
-            <StatCard
-              label="Expenses Logged"
-              value={formatCurrency(stats.totalExpenses || 0)}
-              trend="Operational + project expenses"
-              accent="danger"
-            />
-          </div>
-        </div>
-      </div>
-    );
-  };
-
-  // eslint-disable-next-line no-unused-vars
-  const renderTabContent = () => {
-    return null; // No tabs needed anymore
+  const handleCloseModal = () => {
+    setIsModalOpen(false);
+    setSelectedDate(null);
+    fetchMeetings();
   };
 
   return (
-    <div className="page-container">
-      <div className="crm-header">
-        <div className="company-header">
-          <div className="company-logo">
-            {companyInfo.logoUrl ? (
-              <img src={companyInfo.logoUrl} alt={companyInfo.name} style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
-            ) : (
-              typeof companyInfo.logo === 'string' ? companyInfo.logo : companyInfo.logo
-            )}
-          </div>
-          <div className="company-info">
-            {isEditingCompany ? (
-              <div className="company-edit-form">
-                <input 
-                  type="text" 
-                  defaultValue={companyInfo.name}
-                  className="company-name-input"
-                  placeholder="Company Name"
-                />
-                <input 
-                  type="text" 
-                  defaultValue={companyInfo.tagline}
-                  className="company-tagline-input"
-                  placeholder="Company Tagline"
-                />
-                <div className="edit-buttons">
-                  <button 
-                    className="save-btn"
-                    onClick={() => {
-                      setIsEditingCompany(false);
-                      showSuccess('Company information saved!');
-                    }}
-                  >
-                    Save
-                  </button>
-                  <button 
-                    className="cancel-btn"
-                    onClick={() => setIsEditingCompany(false)}
-                  >
-                    Cancel
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="company-display" onClick={() => setIsEditingCompany(true)}>
-                <h1 className="company-name">{companyInfo.name}</h1>
-                <p className="company-tagline">{companyInfo.tagline}</p>
-                <span className="edit-hint">Click to edit</span>
-              </div>
-            )}
-          </div>
-          
-          {/* Search Bar */}
-          <div className="header-search">
-            <div className="search-container">
-              <svg className="search-icon" width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
-                <path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/>
-              </svg>
-              <input 
-                type="text" 
-                placeholder="Search clients, projects, associates..."
-                value={searchTerm}
-                onChange={handleSearchChange}
-                onKeyPress={handleSearchKeyPress}
-              />
-              {isSearching && (
-                <div className="search-spinner">
-                  <div className="spinner-dot"></div>
-                  <div className="spinner-dot"></div>
-                  <div className="spinner-dot"></div>
-                </div>
-              )}
+    <div className="tri-dashboard-page">
+      {/* 1. Hero Cash Position Card */}
+      <HeroCashCard
+        collected={stats.totalRevenue}
+        pending={stats.pendingAmount}
+        totalProjects={stats.totalProjects}
+        totalClients={stats.totalClients}
+        totalAssociates={stats.totalAssociates}
+        totalExpenses={stats.totalExpenses}
+        loading={stats.loading}
+        error={stats.error}
+        canViewAmounts={canViewAmounts('home')}
+        canViewStats={canViewStats('home')}
+        onNavigate={(path) => navigate(path)}
+        onRetry={() => fetchStats(true)}
+      />
+
+      {/* 2. Quick Action Chips */}
+      {hasPermission('home', 'quick_actions') && quickActions.length > 0 && (
+        <div className="tri-quick-chips" role="group" aria-label="Quick actions">
+          {quickActions.map((qa) => (
+            <button
+              key={qa.label}
+              type="button"
+              className="tri-chip-btn"
+              onClick={qa.onClick}
+            >
+              <Plus size={14} strokeWidth={2} aria-hidden="true" />
+              <span>{qa.label}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {/* 3. Three-Card Row (1.2fr / 1fr / 1fr) */}
+      <div className="tri-three-row">
+        <AttentionList
+          items={attentionItems}
+          loading={financeData.loading && meetingsLoading}
+          error={financeData.error && meetingsError ? 'Unable to load attention items.' : null}
+          onSelectItem={(item) => {
+            if (item.onClick) {
+              item.onClick();
+            } else if (item.path) {
+              navigate(item.path);
+            }
+          }}
+          onRetry={() => {
+            fetchProjectsData(true);
+            fetchMeetings();
+          }}
+        />
+
+        <WeekStrip
+          events={meetings}
+          loading={meetingsLoading}
+          error={meetingsError}
+          onDateSelect={handleDateSelect}
+          onOpenCalendar={() => setIsCalendarOpen(true)}
+          onRetry={fetchMeetings}
+        />
+
+        <TrendChart
+          monthlySeries={financeData.monthlySeries}
+          loading={financeData.loading}
+          error={financeData.error}
+          onDrillDown={() => navigate('/finance')}
+          onRetry={() => fetchProjectsData(true)}
+        />
+      </div>
+
+      {/* 4. Below the Fold: Recent Activity & Top Clients by Revenue */}
+      <div className="tri-below-fold">
+        <ActivityFeed
+          activities={activities}
+          loading={activitiesLoading}
+          error={activitiesError}
+          onSelectActivity={() => navigate('/projects')}
+          onRetry={fetchActivities}
+        />
+
+        <TopClientsBar
+          clients={financeData.topClients}
+          loading={financeData.loading}
+          error={financeData.error}
+          onSelectClient={(client) => {
+            if (client.id) {
+              navigate(`/clients/${client.id}/projects`);
+            } else {
+              navigate('/clients');
+            }
+          }}
+          onViewAll={() => navigate('/clients')}
+          onRetry={() => fetchProjectsData(true)}
+        />
+      </div>
+
+      {/* Full Month Calendar Modal */}
+      {isCalendarOpen && (
+        <div
+          className="tri-modal-backdrop"
+          onClick={() => setIsCalendarOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label="Full month calendar"
+        >
+          <div className="tri-calendar-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="tri-calendar-modal-header">
+              <h2>Schedule Calendar</h2>
+              <button
+                type="button"
+                className="tri-modal-close-btn"
+                onClick={() => setIsCalendarOpen(false)}
+                aria-label="Close calendar"
+              >
+                <X size={18} strokeWidth={1.8} />
+              </button>
             </div>
-
-            {/* Recent Searches Chips */}
-            {recentSearches.length > 0 && !showSearchResults && (
-              <div className="recent-searches-chips" style={{ display: 'flex', alignItems: 'center', gap: '6px', marginTop: '6px', flexWrap: 'wrap' }}>
-                <span style={{ fontSize: '11px', color: '#64748b', fontWeight: '500' }}>Recent:</span>
-                {recentSearches.map((term, i) => (
-                  <button
-                    key={i}
-                    type="button"
-                    onClick={() => handleSelectRecentSearch(term)}
-                    style={{
-                      background: 'rgba(255,255,255,0.85)',
-                      border: '1px solid #cbd5e1',
-                      borderRadius: '12px',
-                      padding: '2px 8px',
-                      fontSize: '11px',
-                      cursor: 'pointer',
-                      color: '#334155'
-                    }}
-                  >
-                    {term}
-                  </button>
-                ))}
-                <button
-                  type="button"
-                  onClick={handleClearRecentSearches}
-                  style={{
-                    background: 'transparent',
-                    border: 'none',
-                    fontSize: '11px',
-                    color: '#94a3b8',
-                    cursor: 'pointer',
-                    textDecoration: 'underline'
-                  }}
-                >
-                  Clear
-                </button>
-              </div>
-            )}
-
-            {/* Search Results Dropdown */}
-            {showSearchResults && (
-              <div className="search-results-dropdown">
-                {searchResults.clients.length === 0 && 
-                 searchResults.projects.length === 0 && 
-                 searchResults.associates.length === 0 ? (
-                  <div className="search-no-results">No results found for "{searchTerm}"</div>
-                ) : (
-                  <>
-                    {searchResults.clients.length > 0 && (
-                      <div className="search-section">
-                        <h4>Clients ({searchResults.clients.length})</h4>
-                        {searchResults.clients.map(client => (
-                          <div 
-                            key={client._id} 
-                            className="search-result-item"
-                            onClick={() => {
-                              navigate('/clients');
-                              setShowSearchResults(false);
-                              setSearchTerm('');
-                            }}
-                          >
-                            <div className="result-icon">👤</div>
-                            <div className="result-info">
-                              <div className="result-name">{client.name}</div>
-                              <div className="result-details">{client.company || client.email}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {searchResults.projects.length > 0 && (
-                      <div className="search-section">
-                        <h4>Projects ({searchResults.projects.length})</h4>
-                        {searchResults.projects.map(project => (
-                          <div 
-                            key={project._id} 
-                            className="search-result-item"
-                            onClick={() => {
-                              navigate('/projects');
-                              setShowSearchResults(false);
-                              setSearchTerm('');
-                            }}
-                          >
-                            <div className="result-icon">📁</div>
-                            <div className="result-info">
-                              <div className="result-name">{project.projectName}</div>
-                              <div className="result-details">{project.projectNumber}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-
-                    {searchResults.associates.length > 0 && (
-                      <div className="search-section">
-                        <h4>Associates ({searchResults.associates.length})</h4>
-                        {searchResults.associates.map(associate => (
-                          <div 
-                            key={associate._id} 
-                            className="search-result-item"
-                            onClick={() => {
-                              navigate('/associates');
-                              setShowSearchResults(false);
-                              setSearchTerm('');
-                            }}
-                          >
-                            <div className="result-icon">🤝</div>
-                            <div className="result-info">
-                              <div className="result-name">{associate.name}</div>
-                              <div className="result-details">{associate.company || associate.email}</div>
-                            </div>
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </>
-                )}
-                <button 
-                  className="close-search-btn"
-                  onClick={() => {
-                    setShowSearchResults(false);
-                    setSearchTerm('');
-                  }}
-                >
-                  Close
-                </button>
-              </div>
-            )}
+            <Calendar onDateSelect={handleDateSelect} />
           </div>
         </div>
-      </div>
-      
-      <div className="crm-content">
-        {/* Main Dashboard Content */}
-        <div className="crm-dashboard">
-          {/* Left Section - Calendar and Metrics */}
-          <div className="dashboard-sidebar">
-            <div className="calendar-section">
-              <Calendar onDateSelect={handleDateSelect} />
-            </div>
-            
-            <ActivitySection />
-          </div>
-
-          {/* Main Content Area */}
-          <div className="dashboard-main">
-            {/* Quick Stats Cards */}
-            {canViewStats('home') && (
-              <div className="metrics-grid">
-                <div 
-                  className="metric-card blue" 
-                  onClick={() => navigate('/projects')}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="metric-header">
-                    <span className="metric-label">Total Projects</span>
-                  </div>
-                  <div className="metric-number">{stats.loading ? '...' : stats.totalProjects}</div>
-                  <div className="metric-footer">
-                    <span>Active & Completed</span>
-                    <span className="metric-status">📁</span>
-                  </div>
-                </div>
-
-                <div 
-                  className="metric-card blue-dark"
-                  onClick={() => navigate('/clients')}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="metric-header">
-                    <span className="metric-label">Total Clients</span>
-                  </div>
-                  <div className="metric-number">{stats.loading ? '...' : stats.totalClients}</div>
-                  <div className="metric-footer">
-                    <span>All Registered</span>
-                    <span className="metric-status">👥</span>
-                  </div>
-                </div>
-
-                <div 
-                  className="metric-card orange"
-                  onClick={() => navigate('/associates')}
-                  style={{ cursor: 'pointer' }}
-                >
-                  <div className="metric-header">
-                    <span className="metric-label">Associates</span>
-                  </div>
-                  <div className="metric-number">{stats.loading ? '...' : stats.totalAssociates}</div>
-                  <div className="metric-footer">
-                    <span>Active Associates</span>
-                    <span className="metric-status">🤝</span>
-                  </div>
-                </div>
-
-                {canViewAmounts('home') && (
-                  <div 
-                    className="metric-card green"
-                    onClick={() => navigate('/expenses')}
-                    style={{ cursor: 'pointer' }}
-                  >
-                    <div className="metric-header">
-                      <span className="metric-label">Total Expenses</span>
-                    </div>
-                    <div className="metric-number">{stats.loading ? '...' : formatCurrency(stats.totalExpenses).replace(/₹/, '')}</div>
-                    <div className="metric-footer">
-                      <span>All Projects</span>
-                      <span className="metric-status">💰</span>
-                    </div>
-                  </div>
-                )}
-              </div>
-            )}
-
-            {/* Quick Actions */}
-            {hasPermission('home', 'quick_actions') && renderQuickActions()}
-          </div>
-        </div>
-      </div>
+      )}
 
       {/* Action Modal */}
-      <ActionModal 
+      <ActionModal
         isOpen={isModalOpen}
         onClose={handleCloseModal}
         selectedDate={selectedDate}
       />
-      
-      {/* Watermark */}
+
       <Watermark />
     </div>
   );

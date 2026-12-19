@@ -1,9 +1,19 @@
 /* Global Theme System */
 :root {
-  /* Unified Brand & Semantic Palette (Fix 1) */
-  --brand-primary: #4f46e5;
-  --brand-primary-hover: #4338ca;
-  --brand-soft: #eef2ff;
+  /* Unified Brand & Semantic Palette — Cash Position First */
+  --ink: #0B1220;
+  --ink-2: #1B2540;
+  --ink-border: #26314D;
+  --bg-page: #EEF0F5;
+  --card: #FFFFFF;
+
+  --brand-primary: #5B5BF0;
+  --brand-primary-hover: #4949D8;
+  --brand-soft: #EEF2FF;
+  --lime: #C6F432;
+  --amber: #F5A524;
+  --danger: #DC2626;
+
   --theme-primary: var(--brand-primary);
   --theme-secondary: #6366f1;
   --theme-light: var(--brand-soft);
@@ -11,17 +21,22 @@
   --theme-mode: 'production';
 
   /* Core system colors */
-  --color-bg: #f8fafc;
-  --color-surface: #ffffff;
-  --color-text: #0f172a;
-  --color-muted: #64748b;
-  --color-border: #e2e8f0;
-  --color-danger: #dc2626;
-  --color-warning: #d97706;
-  --color-success: #16a34a;
+  --color-bg: var(--bg-page);
+  --color-surface: var(--card);
+  --color-text: #0B1220;
+  --color-muted: #5A6478;
+  --color-border: #E2E6EF;
+  --color-danger: #DC2626;
+  --color-warning: #F5A524;
+  --color-success: #16A34A;
+  --on-dark-muted: #8C97AF;
+  --on-dark-idle: #9AA4B8;
+  --text-primary: #0B1220;
+  --text-muted: #5A6478;
 
-  /* Typography (Fix 2: Single Inter font across all pages) */
+  /* Typography */
   --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+  --font-display: 'Space Grotesk', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
   --font-mono: 'Consolas', 'Courier New', monospace;
   --text-xs: 12px;
   --text-sm: 13px;
@@ -31,7 +46,7 @@
   --text-2xl: 24px;
   --line-height: 1.5;
 
-  /* Spacing */
+  /* Spacing (8px grid) */
   --space-1: 4px;
   --space-2: 8px;
   --space-3: 12px;
@@ -42,18 +57,23 @@
   --space-8: 40px;
 
   /* Radius + shadow */
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
-  --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.08);
-  --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.12);
-  --shadow-lg: 0 12px 32px rgba(15, 23, 42, 0.18);
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 18px;
+  --radius-card: 18px;
+  --radius-hero: 22px;
+  --radius-pill: 99px;
+  --shadow-card: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --shadow-card-hover: 0 6px 18px rgba(11, 18, 32, 0.09);
+  --shadow-sm: 0 1px 2px rgba(11, 18, 32, 0.06);
+  --shadow-md: 0 4px 12px rgba(11, 18, 32, 0.1);
+  --shadow-lg: 0 12px 32px rgba(11, 18, 32, 0.16);
 
   /* Focus ring */
-  --focus-ring: 0 0 0 3px rgba(59, 130, 246, 0.2);
-  
+  --focus-ring: 0 0 0 3px rgba(91, 91, 240, 0.25);
+
   /* Transitions */
-  --theme-transition: all 0.3s cubic-bezier(0.4, 0.0, 0.2, 1);
+  --theme-transition: all 0.2s cubic-bezier(0.4, 0.0, 0.2, 1);
 }
 
 /* Targeted element transitions (150-200ms) — avoids global * selector lag (Fix 10) */
@@ -502,27 +522,35 @@ input[type="radio"]:checked {
 
 /* Dark Mode Theme Variables */
 [data-theme="dark"] {
-  --color-bg: #111827;
-  --color-surface: #1f2937;
-  --color-text: #f1f5f9;
-  --color-muted: #94a3b8;
-  --color-border: #374151;
+  --ink: #0B1220;
+  --ink-2: #1B2540;
+  --ink-border: #26314D;
+  --bg-page: #070B14;
+  --card: #0F172A;
+
+  --color-bg: #070B14;
+  --color-surface: #0F172A;
+  --color-text: #F1F5F9;
+  --color-muted: #8C97AF;
+  --color-border: #1E293B;
+  --shadow-card: 0 1px 2px rgba(0, 0, 0, 0.35);
+  --shadow-card-hover: 0 8px 24px rgba(0, 0, 0, 0.45);
   --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.35);
   --shadow-md: 0 4px 12px rgba(0, 0, 0, 0.45);
   --shadow-lg: 0 12px 32px rgba(0, 0, 0, 0.6);
 
-  --background-color: #111827;
-  --surface-color: #1f2937;
-  --text-primary: #f1f5f9;
-  --text-secondary: #cbd5e1;
-  --text-muted: #94a3b8;
-  --border-color: #374151;
-  --border-light: #4b5563;
+  --background-color: #070B14;
+  --surface-color: #0F172A;
+  --text-primary: #F1F5F9;
+  --text-secondary: #CBD5E1;
+  --text-muted: #8C97AF;
+  --border-color: #1E293B;
+  --border-light: #26314D;
   --shadow-light: rgba(0, 0, 0, 0.4);
   --shadow-medium: rgba(0, 0, 0, 0.6);
-  --hover-bg: #374151;
-  --input-bg: #374151;
-  --card-bg: #1f2937;
+  --hover-bg: #1B2540;
+  --input-bg: #111A2E;
+  --card-bg: #0F172A;
 }
 
 /* Light Mode Theme Variables */
@@ -832,4 +860,15 @@ input[type="radio"]:checked {
 
 [data-theme="dark"] tbody tr:hover {
   background-color: rgba(255, 255, 255, 0.04) !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,978 @@
+/* ============================================================
+   Trimity.CRM Home Dashboard — "CASH POSITION FIRST"
+   8px grid · Space Grotesk display · Inter body · Dark mode
+   ============================================================ */
+
+.tri-dashboard-page {
+  padding: 16px 32px 48px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  font-family: var(--font-sans, 'Inter', sans-serif);
+  color: var(--text-primary, #0B1220);
+  max-width: 1520px;
+  width: 100%;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
+/* ==================== HERO CASH CARD ==================== */
+.tri-hero-card {
+  background: var(--ink, #0B1220);
+  color: #FFFFFF;
+  border-radius: var(--radius-hero, 22px);
+  padding: 28px 32px;
+  display: grid;
+  grid-template-columns: 1.7fr 1fr;
+  gap: 28px;
+  align-items: center;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(11, 18, 32, 0.06));
+}
+
+.tri-hero-left {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.tri-hero-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--on-dark-muted, #8C97AF);
+  margin-bottom: 10px;
+}
+
+.tri-live-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--lime, #C6F432);
+  display: inline-block;
+  animation: tri-pulse-dot 1.8s ease-in-out infinite;
+}
+
+@keyframes tri-pulse-dot {
+  0%, 100% {
+    opacity: 1;
+    transform: scale(1);
+    box-shadow: 0 0 0 0 rgba(198, 244, 50, 0.5);
+  }
+  50% {
+    opacity: 0.8;
+    transform: scale(1.15);
+    box-shadow: 0 0 0 6px rgba(198, 244, 50, 0);
+  }
+}
+
+.tri-hero-amount-btn {
+  background: transparent;
+  border: none;
+  padding: 0;
+  text-align: left;
+  cursor: pointer;
+  color: #FFFFFF;
+  width: fit-content;
+  border-radius: 10px;
+}
+
+.tri-hero-amount-btn:focus-visible {
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(198, 244, 50, 0.45);
+}
+
+.tri-hero-amount {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: clamp(44px, 5vw, 76px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: #FFFFFF;
+  display: inline-block;
+}
+
+.tri-hero-unit {
+  color: var(--lime, #C6F432);
+}
+
+.tri-hero-subline {
+  margin-top: 8px;
+  font-size: 14px;
+  color: var(--on-dark-muted, #8C97AF);
+  font-weight: 500;
+}
+
+.tri-hero-bar-track {
+  margin-top: 22px;
+  height: 16px;
+  width: 100%;
+  background: var(--ink-2, #1B2540);
+  border-radius: var(--radius-pill, 99px);
+  overflow: hidden;
+  display: flex;
+  cursor: pointer;
+  transform-origin: left center;
+  animation: tri-bar-grow 1.2s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes tri-bar-grow {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+.tri-hero-bar-collected {
+  height: 100%;
+  background: var(--lime, #C6F432);
+  transition: width 0.6s ease;
+}
+
+.tri-hero-bar-pending {
+  height: 100%;
+  background: var(--amber, #F5A524);
+  transition: width 0.6s ease;
+}
+
+.tri-hero-bar-labels {
+  margin-top: 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 13px;
+  font-weight: 600;
+  flex-wrap: wrap;
+}
+
+.tri-label-collected {
+  color: var(--lime, #C6F432);
+}
+
+.tri-label-pending {
+  color: var(--amber, #F5A524);
+}
+
+/* Hero Right: 2x2 Mini Stats */
+.tri-hero-right {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  border: 1px solid var(--ink-border, #26314D);
+  border-radius: 16px;
+  overflow: hidden;
+  background: rgba(27, 37, 64, 0.35);
+}
+
+.tri-stat-mini {
+  background: transparent;
+  border: none;
+  padding: 20px 18px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 4px;
+  cursor: pointer;
+  text-align: left;
+  transition: background-color 160ms ease;
+}
+
+.tri-stat-mini:nth-child(1),
+.tri-stat-mini:nth-child(2) {
+  border-bottom: 1px solid var(--ink-border, #26314D);
+}
+
+.tri-stat-mini:nth-child(1),
+.tri-stat-mini:nth-child(3) {
+  border-right: 1px solid var(--ink-border, #26314D);
+}
+
+.tri-stat-mini:hover {
+  background: var(--ink-2, #1B2540);
+}
+
+.tri-stat-mini:focus-visible {
+  outline: none;
+  box-shadow: inset 0 0 0 2px var(--brand-primary, #5B5BF0);
+}
+
+.tri-stat-mini-value {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 30px;
+  font-weight: 700;
+  line-height: 1.1;
+  color: #FFFFFF;
+}
+
+.tri-stat-mini-label {
+  font-size: 12px;
+  font-weight: 500;
+  letter-spacing: 0.05em;
+  color: var(--on-dark-muted, #8C97AF);
+}
+
+/* ==================== QUICK ACTION CHIPS ==================== */
+.tri-quick-chips {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+.tri-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: var(--radius-pill, 99px);
+  border: 1px solid var(--color-border, #E2E6EF);
+  background: var(--card, #FFFFFF);
+  color: var(--text-primary, #0B1220);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(11, 18, 32, 0.06));
+  transition: transform 160ms ease, box-shadow 160ms ease, border-color 160ms ease;
+}
+
+.tri-chip-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--brand-primary, #5B5BF0);
+  color: var(--brand-primary, #5B5BF0);
+  box-shadow: var(--shadow-card-hover, 0 6px 18px rgba(11, 18, 32, 0.09));
+}
+
+.tri-chip-btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring, 0 0 0 3px rgba(91, 91, 240, 0.25));
+}
+
+/* ==================== THREE-CARD & TWO-CARD ROWS ==================== */
+.tri-three-row {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+.tri-below-fold {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 18px;
+  align-items: stretch;
+}
+
+/* ==================== SHARED CARD SURFACE ==================== */
+.tri-card {
+  background: var(--card, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E6EF);
+  border-radius: var(--radius-card, 18px);
+  padding: 20px 22px;
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(11, 18, 32, 0.06));
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.tri-card:hover {
+  transform: translateY(-2px);
+  box-shadow: var(--shadow-card-hover, 0 6px 18px rgba(11, 18, 32, 0.09));
+}
+
+.tri-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.tri-card-title {
+  margin: 0;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 16px;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+  color: var(--text-primary, #0B1220);
+}
+
+.tri-card-meta {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text-muted, #5A6478);
+}
+
+.tri-count-pill {
+  min-width: 24px;
+  height: 24px;
+  padding: 0 8px;
+  border-radius: var(--radius-pill, 99px);
+  background: var(--bg-page, #EEF0F5);
+  color: var(--text-primary, #0B1220);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.tri-text-action {
+  border: none;
+  background: transparent;
+  padding: 4px 6px;
+  border-radius: 8px;
+  color: var(--brand-primary, #5B5BF0);
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tri-text-action:hover {
+  text-decoration: underline;
+}
+
+.tri-text-action:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tri-card-empty {
+  flex: 1;
+  min-height: 110px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  text-align: center;
+  color: var(--text-muted, #5A6478);
+  font-size: 13px;
+  padding: 12px;
+}
+
+/* ==================== NEEDS ATTENTION ==================== */
+.tri-attention-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tri-attention-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, #E2E6EF);
+  background: var(--bg-page, #EEF0F5);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 150ms ease, background-color 150ms ease;
+}
+
+.tri-attention-row:hover {
+  border-color: var(--brand-primary, #5B5BF0);
+}
+
+.tri-status-pill {
+  padding: 3px 9px;
+  border-radius: var(--radius-pill, 99px);
+  font-size: 11px;
+  font-weight: 700;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.tri-pill-danger {
+  background: rgba(220, 38, 38, 0.12);
+  color: #DC2626;
+}
+
+.tri-pill-amber {
+  background: rgba(245, 165, 36, 0.16);
+  color: #B45309;
+}
+
+.tri-pill-indigo {
+  background: rgba(91, 91, 240, 0.14);
+  color: #5B5BF0;
+}
+
+[data-theme="dark"] .tri-pill-amber {
+  color: #F5A524;
+}
+
+[data-theme="dark"] .tri-pill-indigo {
+  color: #818CF8;
+}
+
+[data-theme="dark"] .tri-pill-danger {
+  color: #F87171;
+}
+
+.tri-attention-label {
+  flex: 1;
+  min-width: 0;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary, #0B1220);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tri-attention-action {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--brand-primary, #5B5BF0);
+  flex-shrink: 0;
+}
+
+/* ==================== THIS WEEK STRIP ==================== */
+.tri-week-strip {
+  display: grid;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 6px;
+}
+
+.tri-week-day {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 3px;
+  padding: 9px 4px 11px;
+  border-radius: 12px;
+  border: 1px solid var(--color-border, #E2E6EF);
+  background: var(--bg-page, #EEF0F5);
+  color: var(--text-primary, #0B1220);
+  cursor: pointer;
+}
+
+.tri-week-day:hover {
+  border-color: var(--brand-primary, #5B5BF0);
+}
+
+.tri-week-day.today {
+  background: var(--brand-primary, #5B5BF0);
+  border-color: var(--brand-primary, #5B5BF0);
+  color: #FFFFFF;
+}
+
+.tri-week-day-name {
+  font-size: 11px;
+  font-weight: 500;
+  opacity: 0.78;
+}
+
+.tri-week-day-num {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.tri-week-day-dot {
+  position: absolute;
+  bottom: 4px;
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--lime, #C6F432);
+}
+
+.tri-week-day:not(.today) .tri-week-day-dot {
+  background: var(--brand-primary, #5B5BF0);
+}
+
+.tri-events-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.tri-event-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 10px;
+  border-radius: 10px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tri-event-row:hover {
+  background: var(--bg-page, #EEF0F5);
+}
+
+.tri-event-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.tri-dot-indigo { background: var(--brand-primary, #5B5BF0); }
+.tri-dot-amber { background: var(--amber, #F5A524); }
+.tri-dot-danger { background: var(--danger, #DC2626); }
+.tri-dot-lime { background: #16A34A; }
+
+.tri-event-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.tri-event-title {
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text-primary, #0B1220);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tri-event-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 11.5px;
+  color: var(--text-muted, #5A6478);
+}
+
+/* ==================== COLLECTIONS TREND ==================== */
+.tri-trend-sub {
+  font-size: 12.5px;
+  font-weight: 500;
+  color: var(--text-muted, #5A6478);
+  margin-top: 2px;
+}
+
+.tri-range-toggle {
+  display: inline-flex;
+  padding: 3px;
+  border-radius: var(--radius-pill, 99px);
+  background: var(--bg-page, #EEF0F5);
+  border: 1px solid var(--color-border, #E2E6EF);
+}
+
+.tri-range-btn {
+  border: none;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: var(--radius-pill, 99px);
+  font-size: 11.5px;
+  font-weight: 700;
+  color: var(--text-muted, #5A6478);
+  cursor: pointer;
+}
+
+.tri-range-btn.active {
+  background: var(--ink, #0B1220);
+  color: #FFFFFF;
+}
+
+.tri-chart-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  cursor: pointer;
+  border-radius: 12px;
+}
+
+.tri-chart-wrap:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.tri-chart-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  font-size: 12.5px;
+}
+
+.tri-chart-readout-month {
+  color: var(--text-muted, #5A6478);
+  font-weight: 500;
+}
+
+.tri-chart-readout-val {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-weight: 700;
+  color: var(--text-primary, #0B1220);
+}
+
+.tri-trend-svg {
+  width: 100%;
+  height: auto;
+  overflow: visible;
+}
+
+.tri-chart-gridline {
+  stroke: var(--color-border, #E2E6EF);
+  stroke-width: 1;
+  stroke-dasharray: 3 3;
+}
+
+.tri-trend-path {
+  stroke: var(--brand-primary, #5B5BF0);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  stroke-dasharray: 100;
+  stroke-dashoffset: 100;
+  animation: tri-draw-line 1.5s ease-out forwards;
+}
+
+@keyframes tri-draw-line {
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+.tri-trend-dot {
+  fill: var(--card, #FFFFFF);
+  stroke: var(--brand-primary, #5B5BF0);
+  stroke-width: 2;
+}
+
+.tri-trend-dot.active {
+  fill: var(--brand-primary, #5B5BF0);
+}
+
+.tri-chart-xlabel {
+  font-size: 10px;
+  font-weight: 500;
+  fill: var(--text-muted, #5A6478);
+}
+
+/* ==================== ACTIVITY FEED & TOP CLIENTS ==================== */
+.tri-activity-list,
+.tri-clients-bar-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.tri-activity-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tri-activity-row:hover {
+  background: var(--bg-page, #EEF0F5);
+}
+
+.tri-activity-avatar {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: var(--brand-soft, #EEF2FF);
+  color: var(--brand-primary, #5B5BF0);
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+[data-theme="dark"] .tri-activity-avatar {
+  background: rgba(91, 91, 240, 0.2);
+  color: #A5B4FC;
+}
+
+.tri-activity-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.tri-activity-desc {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-primary, #0B1220);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tri-activity-time {
+  font-size: 11.5px;
+  color: var(--text-muted, #5A6478);
+}
+
+.tri-client-bar-row {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px 10px;
+  border-radius: 12px;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+
+.tri-client-bar-row:hover {
+  background: var(--bg-page, #EEF0F5);
+}
+
+.tri-client-bar-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 13px;
+}
+
+.tri-client-bar-name {
+  font-weight: 600;
+  color: var(--text-primary, #0B1220);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tri-client-bar-amount {
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-weight: 700;
+  color: var(--text-primary, #0B1220);
+  flex-shrink: 0;
+}
+
+.tri-client-bar-track {
+  height: 8px;
+  width: 100%;
+  border-radius: var(--radius-pill, 99px);
+  background: var(--bg-page, #EEF0F5);
+  overflow: hidden;
+}
+
+.tri-client-bar-fill {
+  height: 100%;
+  border-radius: var(--radius-pill, 99px);
+  background: var(--brand-primary, #5B5BF0);
+}
+
+/* ==================== SKELETONS & ERRORS ==================== */
+.tri-skel {
+  border-radius: 10px;
+  background: linear-gradient(90deg, rgba(140, 151, 175, 0.14) 25%, rgba(140, 151, 175, 0.24) 50%, rgba(140, 151, 175, 0.14) 75%);
+  background-size: 200% 100%;
+  animation: tri-shimmer 1.4s infinite linear;
+}
+
+@keyframes tri-shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.tri-hero-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.tri-skel-hero-num {
+  width: 240px;
+  height: 62px;
+}
+
+.tri-skel-hero-sub {
+  width: 180px;
+  height: 18px;
+}
+
+.tri-skel-hero-bar {
+  width: 100%;
+  height: 16px;
+  border-radius: 99px;
+}
+
+.tri-list-skeleton {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.tri-skel-row {
+  height: 40px;
+  width: 100%;
+}
+
+.tri-skel-chart {
+  height: 136px;
+  width: 100%;
+}
+
+.tri-card-error {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  color: #FFFFFF;
+}
+
+.tri-card-error h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.tri-card-error p {
+  margin: 2px 0 0;
+  font-size: 13px;
+  color: var(--on-dark-muted, #8C97AF);
+}
+
+.tri-retry-btn {
+  margin-left: auto;
+  padding: 8px 16px;
+  border-radius: var(--radius-pill, 99px);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: var(--ink-2, #1B2540);
+  color: #FFFFFF;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+/* ==================== CALENDAR MODAL ==================== */
+.tri-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(11, 18, 32, 0.6);
+  z-index: 1200;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+}
+
+.tri-calendar-modal {
+  width: 100%;
+  max-width: 520px;
+  background: var(--card, #FFFFFF);
+  border-radius: var(--radius-card, 18px);
+  border: 1px solid var(--color-border, #E2E6EF);
+  padding: 20px;
+  box-shadow: var(--shadow-lg, 0 12px 32px rgba(11, 18, 32, 0.16));
+}
+
+.tri-calendar-modal-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+
+.tri-calendar-modal-header h2 {
+  margin: 0;
+  font-family: var(--font-display, 'Space Grotesk', sans-serif);
+  font-size: 18px;
+  color: var(--text-primary, #0B1220);
+}
+
+.tri-modal-close-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--color-border, #E2E6EF);
+  background: transparent;
+  color: var(--text-primary, #0B1220);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+
+/* ==================== DARK MODE ADJUSTMENTS ==================== */
+[data-theme="dark"] .tri-attention-row,
+[data-theme="dark"] .tri-week-day:not(.today),
+[data-theme="dark"] .tri-range-toggle,
+[data-theme="dark"] .tri-client-bar-track,
+[data-theme="dark"] .tri-count-pill {
+  background: #1B2540;
+}
+
+[data-theme="dark"] .tri-event-row:hover,
+[data-theme="dark"] .tri-activity-row:hover,
+[data-theme="dark"] .tri-client-bar-row:hover {
+  background: #1B2540;
+}
+
+[data-theme="dark"] .tri-range-btn.active {
+  background: var(--brand-primary, #5B5BF0);
+}
+
+/* ==================== RESPONSIVE ==================== */
+@media (max-width: 1100px) {
+  .tri-hero-card {
+    grid-template-columns: 1fr;
+  }
+
+  .tri-three-row {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .tri-trend-card {
+    grid-column: 1 / -1;
+  }
+}
+
+@media (max-width: 768px) {
+  .tri-dashboard-page {
+    padding: 12px 16px 32px;
+    gap: 14px;
+  }
+
+  .tri-three-row,
+  .tri-below-fold {
+    grid-template-columns: 1fr;
+  }
+
+  .tri-hero-card {
+    padding: 22px 20px;
+  }
+}
+
+@media (max-width: 640px) {
+  .tri-quick-chips {
+    display: none;
+  }
+}
