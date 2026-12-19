@@ -4,6 +4,7 @@ const FinanceProject = require('../models/FinanceProject');
 const BankExpense = require('../models/BankExpense');
 const { authenticate } = require('../middleware/auth');
 const { cacheMiddleware, clearCache } = require('../middleware/cache');
+const { globalCache } = require('../utils/cache');
 const ConfigurationVersionService = require('../services/ConfigurationVersionService');
 const { applyDefaultPercentages, DEFAULT_PERCENTAGES } = require('../scripts/applyDefaultPercentages');
 const multer = require('multer');
@@ -211,16 +212,39 @@ router.post('/projects', authenticate, async (req, res) => {
   try {
     // Get current configuration version
     const currentConfig = await ConfigurationVersionService.getCurrentVersion();
-    
+    const activeCfg = currentConfig?.configuration || {};
+
+    const pctKeys = [
+      'profitMarginPercent',
+      'drawingPercent',
+      'documentsPercent',
+      'siteVisitPercent',
+      'marketingAndMiscPercent',
+      'officeManagementPercent',
+    ];
+    const allZeroOrMissing = pctKeys.every((k) => !(Number(req.body[k]) > 0));
+
     const projectData = {
       ...req.body,
       createdBy: req.user._id,
       configVersion: currentConfig.version,
       configSnapshot: currentConfig.configuration
     };
+
+    // Safety fallback: if frontend sent 0% across all categories, populate from active configuration
+    if (allZeroOrMissing) {
+      pctKeys.forEach((k) => {
+        if (activeCfg[k] !== undefined) {
+          projectData[k] = activeCfg[k];
+        }
+      });
+    }
     
     const project = new FinanceProject(projectData);
     await project.save();
+
+    await clearCache('cache:/api/finance*');
+    globalCache.invalidatePrefix('dashboard_stats');
     
     res.sendSuccess(project, 'Project created successfully');
   } catch (error) {
@@ -272,11 +296,14 @@ router.delete('/projects/:id', authenticate, async (req, res) => {
 router.post('/projects/apply-default-percentages', authenticate, async (req, res) => {
   try {
     const result = await applyDefaultPercentages();
+
+    await clearCache('cache:/api/finance*');
+    globalCache.invalidatePrefix('dashboard_stats');
     
     res.sendSuccess({
       updated: result.updated,
       projects: result.projects,
-      defaultPercentages: DEFAULT_PERCENTAGES
+      defaultPercentages: result.appliedPercentages || DEFAULT_PERCENTAGES
     }, `Successfully applied default percentages to ${result.updated} project(s)`);
   } catch (error) {
     console.error('Error applying default percentages:', error);

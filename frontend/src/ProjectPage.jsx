@@ -303,8 +303,9 @@ const ProjectPage = () => {
     try {
       // Try to load from version service first
       const currentConfigData = await ConfigurationVersionService.getCurrentConfiguration();
-      if (currentConfigData && currentConfigData.data) {
-        const config = currentConfigData.data.configuration;
+      const resolvedConfig = currentConfigData?.data || currentConfigData;
+      if (resolvedConfig && resolvedConfig.configuration) {
+        const config = resolvedConfig.configuration;
         
         // Ensure default values for all fields
         const configWithDefaults = {
@@ -326,7 +327,7 @@ const ProjectPage = () => {
             marketingAndMisc: config.fieldVisibility?.marketingAndMisc || false,
             officeManagement: config.fieldVisibility?.officeManagement || false
           },
-          _currentVersion: currentConfigData.data.version
+          _currentVersion: resolvedConfig.version
         };
         
         // Fix any existing custom fields with incorrect fieldNames
@@ -2095,7 +2096,19 @@ const ProjectPage = () => {
         onClose={() => setApplyDefaultConfirmOpen(false)}
         onConfirm={executeApplyDefaultPercentages}
         title="Apply Default Percentages"
-        message="This will apply default expense distribution percentages (Profit Margin: 40%, Drawing: 30%, Documents: 2%, Site Visit: 10%, Marketing & Misc: 3%, Office Management: 15%) to all projects without configured percentages. Continue?"
+        message={(() => {
+          const pctSum =
+            (percentageConfig.profitMarginPercent || 0) +
+            (percentageConfig.drawingPercent || 0) +
+            (percentageConfig.documentsPercent || 0) +
+            (percentageConfig.siteVisitPercent || 0) +
+            (percentageConfig.marketingAndMiscPercent || 0) +
+            (percentageConfig.officeManagementPercent || 0);
+          const src = pctSum > 0
+            ? percentageConfig
+            : { profitMarginPercent: 40, drawingPercent: 30, documentsPercent: 2, siteVisitPercent: 10, marketingAndMiscPercent: 3, officeManagementPercent: 15 };
+          return `This will apply default expense distribution percentages (Profit Margin: ${src.profitMarginPercent}%, Drawing: ${src.drawingPercent}%, Documents: ${src.documentsPercent}%, Site Visit: ${src.siteVisitPercent}%, Marketing & Misc: ${src.marketingAndMiscPercent}%, Office Management: ${src.officeManagementPercent}%) to all projects without configured percentages. Continue?`;
+        })()}
         confirmText="Apply Defaults"
         cancelText="Cancel"
         type="warning"

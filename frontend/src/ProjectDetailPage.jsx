@@ -84,8 +84,9 @@ const ProjectDetailPage = () => {
       }
 
       // Apply config immediately
-      if (configResponse && configResponse.data) {
-        const config = configResponse.data.configuration;
+      const resolvedConfig = configResponse?.data || configResponse;
+      if (resolvedConfig && resolvedConfig.configuration) {
+        const config = resolvedConfig.configuration;
         setPercentageConfig({
           profitMarginPercent: config.profitMarginPercent || 0,
           drawingPercent: config.drawingPercent || 0,

@@ -1,7 +1,8 @@
 const mongoose = require('mongoose');
 const FinanceProject = require('../models/FinanceProject');
+const ConfigurationVersionService = require('../services/ConfigurationVersionService');
 
-// Default percentage configuration
+// Fallback percentage configuration (used only if no active ConfigurationVersion has non-zero percentages)
 const DEFAULT_PERCENTAGES = {
   profitMarginPercent: 40,
   drawingPercent: 30,
@@ -10,6 +11,37 @@ const DEFAULT_PERCENTAGES = {
   marketingAndMiscPercent: 3,
   officeManagementPercent: 15
 };
+
+const PERCENTAGE_KEYS = [
+  'profitMarginPercent',
+  'drawingPercent',
+  'documentsPercent',
+  'siteVisitPercent',
+  'marketingAndMiscPercent',
+  'officeManagementPercent'
+];
+
+/**
+ * Resolve the active default percentages from ConfigurationVersion (Configure modal),
+ * falling back to DEFAULT_PERCENTAGES if the active configuration is all zeros.
+ */
+async function getActiveDefaultPercentages() {
+  try {
+    const currentVersion = await ConfigurationVersionService.getCurrentVersion();
+    const cfg = currentVersion?.configuration || {};
+    const resolved = {};
+    let sum = 0;
+    PERCENTAGE_KEYS.forEach((key) => {
+      const val = Number(cfg[key]) || 0;
+      resolved[key] = val;
+      sum += val;
+    });
+    return sum > 0 ? resolved : { ...DEFAULT_PERCENTAGES };
+  } catch (error) {
+    console.warn('Could not load active ConfigurationVersion, using fallback defaults:', error.message);
+    return { ...DEFAULT_PERCENTAGES };
+  }
+}
 
 /**
  * Apply default expense distribution percentages to projects that don't have them configured
@@ -46,16 +78,17 @@ async function applyDefaultPercentages() {
       return { updated: 0, projects: [] };
     }
     
+    const activeDefaults = await getActiveDefaultPercentages();
     const updatedProjects = [];
     
     console.log('\n📝 Applying default percentages:');
-    console.log(`   - Profit Margin: ${DEFAULT_PERCENTAGES.profitMarginPercent}%`);
-    console.log(`   - Drawing: ${DEFAULT_PERCENTAGES.drawingPercent}%`);
-    console.log(`   - Documents: ${DEFAULT_PERCENTAGES.documentsPercent}%`);
-    console.log(`   - Site Visit: ${DEFAULT_PERCENTAGES.siteVisitPercent}%`);
-    console.log(`   - Marketing & Misc: ${DEFAULT_PERCENTAGES.marketingAndMiscPercent}%`);
-    console.log(`   - Office Management: ${DEFAULT_PERCENTAGES.officeManagementPercent}%`);
-    console.log(`   - Total: ${Object.values(DEFAULT_PERCENTAGES).reduce((a, b) => a + b, 0)}%\n`);
+    console.log(`   - Profit Margin: ${activeDefaults.profitMarginPercent}%`);
+    console.log(`   - Drawing: ${activeDefaults.drawingPercent}%`);
+    console.log(`   - Documents: ${activeDefaults.documentsPercent}%`);
+    console.log(`   - Site Visit: ${activeDefaults.siteVisitPercent}%`);
+    console.log(`   - Marketing & Misc: ${activeDefaults.marketingAndMiscPercent}%`);
+    console.log(`   - Office Management: ${activeDefaults.officeManagementPercent}%`);
+    console.log(`   - Total: ${Object.values(activeDefaults).reduce((a, b) => a + b, 0)}%\n`);
     
     // Update each project
     for (const project of projectsWithoutConfig) {
@@ -68,13 +101,13 @@ async function applyDefaultPercentages() {
           continue;
         }
         
-        // Apply default percentages
-        projectDoc.profitMarginPercent = DEFAULT_PERCENTAGES.profitMarginPercent;
-        projectDoc.drawingPercent = DEFAULT_PERCENTAGES.drawingPercent;
-        projectDoc.documentsPercent = DEFAULT_PERCENTAGES.documentsPercent;
-        projectDoc.siteVisitPercent = DEFAULT_PERCENTAGES.siteVisitPercent;
-        projectDoc.marketingAndMiscPercent = DEFAULT_PERCENTAGES.marketingAndMiscPercent;
-        projectDoc.officeManagementPercent = DEFAULT_PERCENTAGES.officeManagementPercent;
+        // Apply active default percentages
+        projectDoc.profitMarginPercent = activeDefaults.profitMarginPercent;
+        projectDoc.drawingPercent = activeDefaults.drawingPercent;
+        projectDoc.documentsPercent = activeDefaults.documentsPercent;
+        projectDoc.siteVisitPercent = activeDefaults.siteVisitPercent;
+        projectDoc.marketingAndMiscPercent = activeDefaults.marketingAndMiscPercent;
+        projectDoc.officeManagementPercent = activeDefaults.officeManagementPercent;
         
         // If project has totalReceivedFees but no payments array, create one
         if (projectDoc.totalReceivedFees > 0 && (!projectDoc.payments || projectDoc.payments.length === 0)) {
@@ -102,12 +135,12 @@ async function applyDefaultPercentages() {
         console.log(`   Associate Share: ₹${associateAmount.toLocaleString('en-IN')}`);
         console.log(`   Amount for Expenses: ₹${amountForExpenses.toLocaleString('en-IN')}`);
         console.log(`   Calculated Amounts:`);
-        console.log(`     - Profit Margin (${DEFAULT_PERCENTAGES.profitMarginPercent}%): ₹${(updatedProject.profitMargin || 0).toLocaleString('en-IN')}`);
-        console.log(`     - Drawing (${DEFAULT_PERCENTAGES.drawingPercent}%): ₹${(updatedProject.drawing || 0).toLocaleString('en-IN')}`);
-        console.log(`     - Documents (${DEFAULT_PERCENTAGES.documentsPercent}%): ₹${(updatedProject.documents || 0).toLocaleString('en-IN')}`);
-        console.log(`     - Site Visit (${DEFAULT_PERCENTAGES.siteVisitPercent}%): ₹${(updatedProject.siteVisit || 0).toLocaleString('en-IN')}`);
-        console.log(`     - Marketing & Misc (${DEFAULT_PERCENTAGES.marketingAndMiscPercent}%): ₹${(updatedProject.marketingAndMisc || 0).toLocaleString('en-IN')}`);
-        console.log(`     - Office Management (${DEFAULT_PERCENTAGES.officeManagementPercent}%): ₹${(updatedProject.officeManagement || 0).toLocaleString('en-IN')}\n`);
+        console.log(`     - Profit Margin (${activeDefaults.profitMarginPercent}%): ₹${(updatedProject.profitMargin || 0).toLocaleString('en-IN')}`);
+        console.log(`     - Drawing (${activeDefaults.drawingPercent}%): ₹${(updatedProject.drawing || 0).toLocaleString('en-IN')}`);
+        console.log(`     - Documents (${activeDefaults.documentsPercent}%): ₹${(updatedProject.documents || 0).toLocaleString('en-IN')}`);
+        console.log(`     - Site Visit (${activeDefaults.siteVisitPercent}%): ₹${(updatedProject.siteVisit || 0).toLocaleString('en-IN')}`);
+        console.log(`     - Marketing & Misc (${activeDefaults.marketingAndMiscPercent}%): ₹${(updatedProject.marketingAndMisc || 0).toLocaleString('en-IN')}`);
+        console.log(`     - Office Management (${activeDefaults.officeManagementPercent}%): ₹${(updatedProject.officeManagement || 0).toLocaleString('en-IN')}\n`);
         
         updatedProjects.push({
           projectNumber: updatedProject.projectNumber,
@@ -128,7 +161,8 @@ async function applyDefaultPercentages() {
     
     return {
       updated: updatedProjects.length,
-      projects: updatedProjects
+      projects: updatedProjects,
+      appliedPercentages: activeDefaults
     };
     
   } catch (error) {
