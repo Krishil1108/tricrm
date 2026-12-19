@@ -1,4 +1,4 @@
-﻿/* ClientProjectsPage.css - Full-Screen Professional Design */
+/* ClientProjectsPage.css - Full-Screen Professional Design */
 
 /* Global table wrapper for responsive scrolling */
 .project-page,
@@ -174,13 +174,15 @@
 }
 
 .project-btn-primary {
-  background: linear-gradient(135deg, #2563eb, #1d4ed8);
-  border-color: #1d4ed8;
+  background: var(--brand-primary, #5B5BF0);
+  border-color: var(--brand-primary, #5B5BF0);
+  border-radius: var(--radius-pill, 99px);
   color: white;
 }
 .project-btn-primary:hover {
+  background: var(--brand-primary-hover, #4949D8);
   transform: translateY(-1px);
-  box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
+  box-shadow: 0 4px 12px rgba(91, 91, 240, 0.28);
 }
 
 .project-btn-secondary {
@@ -2067,12 +2069,10 @@ table td:last-child {
   .page-body { padding: 12px 14px; }
 }
 
-/* ===== Dynamic UI Refresh (Associate + Client pages) ===== */
+/* ===== Unified Cash Position First Refresh (Associate + Client pages) ===== */
 .project-page {
-  background:
-    radial-gradient(circle at 8% -10%, rgba(37, 99, 235, 0.1) 0%, rgba(37, 99, 235, 0) 42%),
-    radial-gradient(circle at 96% 0%, rgba(16, 185, 129, 0.1) 0%, rgba(16, 185, 129, 0) 38%),
-    linear-gradient(180deg, #f8fbff 0%, #f8fafc 58%, #f1f5f9 100%);
+  background: var(--bg-page, #EEF0F5);
+  font-family: var(--font-sans, 'Inter', sans-serif);
 }
 
 .project-hero,
@@ -2080,49 +2080,45 @@ table td:last-child {
 .project-table-container,
 .payment-history-modal,
 .payment-modal {
-  border: 1px solid #dbe6f2;
-  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.08);
+  background: var(--card, #FFFFFF);
+  border: 1px solid var(--color-border, #E2E6EF);
+  border-radius: var(--radius-card, 18px);
+  box-shadow: var(--shadow-card, 0 1px 2px rgba(11, 18, 32, 0.06));
 }
 
 .project-hero {
   position: relative;
-  isolation: isolate;
   overflow: hidden;
 }
 
 .project-hero::before {
-  content: '';
-  position: absolute;
-  inset: 0;
-  background: linear-gradient(120deg, rgba(37, 99, 235, 0.08), rgba(16, 185, 129, 0.06));
-  pointer-events: none;
-  z-index: -1;
+  display: none;
 }
 
 .search-controls {
-  background: rgba(255, 255, 255, 0.86);
-  backdrop-filter: blur(6px);
-  border-radius: 12px;
+  background: var(--card, #FFFFFF);
+  border-radius: var(--radius-card, 18px);
 }
 
 .project-table-container {
-  background: #ffffff;
-  border-radius: 14px;
+  background: var(--card, #FFFFFF);
+  border-radius: var(--radius-card, 18px);
   overflow: hidden;
 }
 
 .project-table th {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
-  border-bottom: 1px solid #dbe4ee;
+  background: var(--bg-page, #EEF0F5);
+  border-bottom: 1px solid var(--color-border, #E2E6EF);
+  color: var(--text-muted, #5A6478);
   font-weight: 700;
 }
 
 .project-table tbody tr {
-  transition: transform 0.16s ease, box-shadow 0.16s ease, background-color 0.16s ease;
+  transition: background-color 0.16s ease;
 }
 
 .project-table tbody tr:hover {
-  background: #f0f7ff;
+  background: var(--brand-soft, #EEF2FF);
 }
 
 .project-table tbody tr:hover td {

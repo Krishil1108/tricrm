@@ -22,7 +22,8 @@ import {
 import { useAuth } from './contexts/AuthContext';
 import './Sidebar.css';
 
-const Sidebar = ({ isOpen, toggleSidebar }) => {
+const Sidebar = ({ isExpanded, isOpen, toggleSidebar }) => {
+  const expanded = isExpanded ?? isOpen ?? true;
   const location = useLocation();
   const navigate = useNavigate();
   const { logout, user, isAdmin, hasModuleAccess } = useAuth();
@@ -120,7 +121,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
   return (
     <>
       <aside
-        className={`tri-sidebar ${isOpen ? 'expanded' : 'collapsed'}`}
+        className={`tri-sidebar ${expanded ? 'expanded' : 'collapsed'}`}
         aria-label="Primary navigation"
       >
         {/* Brand Header */}
@@ -129,7 +130,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             <span className="tri-wordmark-badge" aria-hidden="true">
               <span className="tri-lime-dot" />
             </span>
-            {isOpen && (
+            {expanded && (
               <span className="tri-wordmark-text">
                 Trimity<span className="tri-wordmark-accent">.CRM</span>
               </span>
@@ -140,10 +141,10 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             type="button"
             className="tri-collapse-btn"
             onClick={toggleSidebar}
-            aria-label={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
-            title={isOpen ? 'Collapse sidebar' : 'Expand sidebar'}
+            aria-label={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
+            title={expanded ? 'Collapse sidebar' : 'Expand sidebar'}
           >
-            {isOpen ? (
+            {expanded ? (
               <PanelLeftClose size={18} strokeWidth={1.6} />
             ) : (
               <PanelLeftOpen size={18} strokeWidth={1.6} />
@@ -159,7 +160,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
 
             return (
               <div key={group.label} className="tri-nav-group">
-                {isOpen ? (
+                {expanded ? (
                   <div className="tri-nav-group-label">{group.label}</div>
                 ) : (
                   <div className="tri-nav-group-divider" aria-hidden="true" />
@@ -173,7 +174,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                         <Link
                           to={item.path}
                           className={`tri-nav-item ${active ? 'active' : ''}`}
-                          title={!isOpen ? item.name : undefined}
+                          title={!expanded ? item.name : undefined}
                           aria-label={item.name}
                           aria-current={active ? 'page' : undefined}
                         >
@@ -183,7 +184,7 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
                             className="tri-nav-icon"
                             aria-hidden="true"
                           />
-                          {isOpen && <span className="tri-nav-label">{item.name}</span>}
+                          {expanded && <span className="tri-nav-label">{item.name}</span>}
                         </Link>
                       </li>
                     );
@@ -220,12 +221,12 @@ const Sidebar = ({ isOpen, toggleSidebar }) => {
             onClick={() => setProfileMenuOpen((prev) => !prev)}
             aria-expanded={profileMenuOpen}
             aria-label="Account menu"
-            title={!isOpen ? `${displayName} (${displayRole})` : undefined}
+            title={!expanded ? `${displayName} (${displayRole})` : undefined}
           >
             <span className="tri-profile-avatar" aria-hidden="true">
               {initials}
             </span>
-            {isOpen && (
+            {expanded && (
               <>
                 <span className="tri-profile-info">
                   <span className="tri-profile-name">{displayName}</span>

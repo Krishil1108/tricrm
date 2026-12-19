@@ -291,7 +291,7 @@
 /* Modal Header */
 .role-modal-header {
   padding: 24px 32px;
-  background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+  background: var(--ink, #0B1220);
   color: #ffffff;
   display: flex;
   justify-content: space-between;
@@ -307,7 +307,7 @@
   left: 0;
   right: 0;
   height: 2px;
-  background: linear-gradient(90deg, #3b82f6 0%, #8b5cf6 50%, #ec4899 100%);
+  background: var(--brand-primary, #5B5BF0);
 }
 
 .header-title-wrapper {
@@ -320,7 +320,7 @@
   width: 48px;
   height: 48px;
   border-radius: 14px;
-  background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+  background: var(--brand-primary, #5B5BF0);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -846,7 +846,7 @@
 }
 
 .perm-icon-wrapper.icon-active {
-  background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--brand-primary, #5B5BF0);
   color: #ffffff;
   box-shadow: 0 4px 10px rgba(37, 99, 235, 0.3);
 }
@@ -918,7 +918,7 @@
 }
 
 .perm-switch input:checked + .switch-slider {
-  background: linear-gradient(135deg, #3b82f6 0%, #10b981 100%);
+  background: var(--brand-primary, #5B5BF0);
 }
 
 .perm-switch input:checked + .switch-slider:before {
@@ -1002,7 +1002,8 @@
   display: inline-flex;
   align-items: center;
   padding: 11px 28px;
-  background: linear-gradient(135deg, #2563eb 0%, #1d4ed8 100%);
+  background: var(--brand-primary, #5B5BF0);
+  border-radius: var(--radius-pill, 99px);
   color: #ffffff;
   border: none;
   border-radius: 12px;
@@ -1015,8 +1016,8 @@
 
 .role-modal-footer .btn-submit:hover {
   transform: translateY(-2px);
-  box-shadow: 0 6px 20px rgba(37, 99, 235, 0.45);
-  background: linear-gradient(135deg, #1d4ed8 0%, #1e40af 100%);
+  box-shadow: 0 6px 20px rgba(91, 91, 240, 0.35);
+  background: var(--brand-primary-hover, #4949D8);
 }
 
 @media (max-width: 768px) {
