@@ -104,7 +104,10 @@ const Sidebar = ({ isExpanded, isOpen, toggleSidebar }) => {
   };
 
   const displayName = user?.fullName || user?.username || 'Admin';
-  const displayRole = user?.roleName || user?.role || 'Administrator';
+  const displayRole =
+    user?.roleName ||
+    (typeof user?.role === 'object' && user?.role !== null ? user.role.name : user?.role) ||
+    'Administrator';
   const initials = displayName
     .split(' ')
     .filter(Boolean)
