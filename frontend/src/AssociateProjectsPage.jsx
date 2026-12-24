@@ -1065,7 +1065,7 @@ const AssociateProjectsPage = () => {
 
       {/* Stats Cards - Role-based visibility */}
       {canViewStats('associates') && (
-        <div className="stats-grid">
+        <div className="stats-grid tri-associate-stats-grid">
           <div className="stat-card">
             <div className="stat-icon"><FaChartBar /></div>
             <div className="stat-info">
@@ -1108,6 +1108,22 @@ const AssociateProjectsPage = () => {
                   Advance paid: {formatCurrency(stats.totalAssociateAdvance)}
                 </div>
               )}
+            </div>
+          </div>
+          <div className="stat-card">
+            <div className="stat-icon"><FaClock /></div>
+            <div className="stat-info">
+              <div className="stat-number">
+                {formatCurrency(stats.totalAssociatePending - stats.totalAssociateAdvance)}
+              </div>
+              <div className="stat-label">
+                {filters.financialYear !== 'all'
+                  ? `Net Pending (FY ${filters.financialYear})`
+                  : 'Net Pending (After Advance)'}
+              </div>
+              <div className="tri-advance-sub">
+                {formatCurrency(stats.totalAssociatePending)} − {formatCurrency(stats.totalAssociateAdvance)} adv.
+              </div>
             </div>
           </div>
         </div>
