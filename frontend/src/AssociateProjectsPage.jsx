@@ -33,7 +33,8 @@ const AssociateProjectsPage = () => {
     totalReceived: 0,
     totalAssociateAllocation: 0,
     totalAssociatePaid: 0,
-    totalAssociatePending: 0
+    totalAssociatePending: 0,
+    totalAssociateAdvance: 0
   });
   const [filters, setFilters] = useState({
     search: '',
@@ -110,15 +111,22 @@ const AssociateProjectsPage = () => {
     }
   };
 
+  const getAssociatePaidAmount = (associateData, fy = 'all') => {
+    const fyPayments = filterPaymentsByFY(associateData?.paymentTransactions, fy);
+    return fyPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+  };
+
   const calculateStats = (projectsData, selectedFY = 'all') => {
     const projects = Array.isArray(projectsData) ? projectsData : [];
+
     const stats = {
       totalProjects: projects.length,
       totalContractValue: projects.reduce((sum, project) => sum + (project.finalizedFees || 0), 0),
       totalReceived: projects.reduce((sum, project) => sum + (project.totalReceivedFees || 0), 0),
       totalAssociateAllocation: 0,
       totalAssociatePaid: 0,
-      totalAssociatePending: 0
+      totalAssociatePending: 0,
+      totalAssociateAdvance: 0
     };
     
     // Calculate associate-specific totals from projectAssociates array
@@ -132,13 +140,17 @@ const AssociateProjectsPage = () => {
         if (associateData) {
           // Filter payments by FY if specified
           const fyPayments = filterPaymentsByFY(associateData.paymentTransactions, selectedFY);
-          const fyAmountPaid = fyPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0);
+          const fyAmountPaid = Math.round(fyPayments.reduce((sum, payment) => sum + Number(payment.amount || 0), 0));
           
           // Calculate this associate's share of the project (based on received fees)
           const associateShare = Math.round((project.totalReceivedFees * (associateData.percentage || 0)) / 100);
+          const rawPending = Math.round(associateShare - fyAmountPaid);
           stats.totalAssociateAllocation += associateShare;
           stats.totalAssociatePaid += fyAmountPaid;
-          stats.totalAssociatePending += (associateShare - fyAmountPaid);
+          stats.totalAssociatePending += Math.max(0, rawPending);
+          if (rawPending < 0) {
+            stats.totalAssociateAdvance += Math.abs(rawPending);
+          }
         }
       }
     });
@@ -258,8 +270,8 @@ const AssociateProjectsPage = () => {
         const associatePercentage = associateDataFromProject?.percentage || 0;
         const finalizedShareAmount = Math.round((project.finalizedFees * associatePercentage) / 100);
         const associateAmount = Math.round((project.totalReceivedFees * associatePercentage) / 100);
-        const amountPaid = associateDataFromProject?.amountPaid || 0;
-        const pendingAmount = associateAmount - amountPaid;
+        const amountPaid = Math.round(getAssociatePaidAmount(associateDataFromProject, filters.financialYear));
+        const rawPending = Math.round(associateAmount - amountPaid);
         
         return {
           'Project Number': project.projectNumber || '',
@@ -269,7 +281,8 @@ const AssociateProjectsPage = () => {
           'Share Amount on Finalized Fees (₹)': finalizedShareAmount,
           'Associate Amount on Received Fees (₹)': associateAmount,
           'Amount Paid (₹)': amountPaid,
-          'Pending Amount (₹)': pendingAmount,
+          'Pending Amount (₹)': Math.max(0, rawPending),
+          'Advance / Excess Paid (₹)': rawPending < 0 ? Math.abs(rawPending) : 0,
           'Status': project.status || ''
         };
       });
@@ -326,13 +339,15 @@ const AssociateProjectsPage = () => {
           });
         }
         
-        // Calculate total received per FY based on project payment entries
-        if (project.paymentEntries && project.paymentEntries.length > 0) {
+        // Calculate total received per FY based on project client payments
+        const clientPayments = project.payments?.length ? project.payments : (project.paymentEntries || []);
+        if (clientPayments.length > 0) {
           const associatePercentage = associateDataFromProject?.percentage || 0;
           
-          project.paymentEntries.forEach(entry => {
-            const fy = getFinancialYear(entry.paymentDate);
-            const associateShare = Math.round((entry.amountReceived * associatePercentage) / 100);
+          clientPayments.forEach(entry => {
+            const fy = getFinancialYear(entry.date || entry.paymentDate);
+            const receivedAmt = Number(entry.amount ?? entry.amountReceived ?? 0);
+            const associateShare = Math.round((receivedAmt * associatePercentage) / 100);
             
             if (!fyMap.has(fy)) {
               fyMap.set(fy, {
@@ -350,14 +365,18 @@ const AssociateProjectsPage = () => {
 
       // Convert fyMap to array and sort by FY (most recent first)
       const fySummary = Array.from(fyMap.entries())
-        .map(([fy, data]) => ({
-          'Financial Year': fy,
-          'Total Payments Received (₹)': data.totalReceived,
-          'Total Payments Settled (₹)': data.totalSettled,
-          'Pending Amount (₹)': data.totalReceived - data.totalSettled,
-          'Number of Transactions': data.transactionCount,
-          'Number of Projects': data.projectsSet.size
-        }))
+        .map(([fy, data]) => {
+          const rawFyPending = Math.round(data.totalReceived - data.totalSettled);
+          return {
+            'Financial Year': fy,
+            'Total Payments Received (₹)': Math.round(data.totalReceived),
+            'Total Payments Settled (₹)': Math.round(data.totalSettled),
+            'Pending Amount (₹)': Math.max(0, rawFyPending),
+            'Advance / Excess Paid (₹)': rawFyPending < 0 ? Math.abs(rawFyPending) : 0,
+            'Number of Transactions': data.transactionCount,
+            'Number of Projects': data.projectsSet.size
+          };
+        })
         .sort((a, b) => b['Financial Year'].localeCompare(a['Financial Year']));
 
       // ===== 4. Create Excel Workbook =====
@@ -374,6 +393,7 @@ const AssociateProjectsPage = () => {
         { wch: 30 }, // Associate Amount on Received Fees
         { wch: 18 }, // Amount Paid
         { wch: 18 }, // Pending Amount
+        { wch: 22 }, // Advance / Excess Paid
         { wch: 12 }  // Status
       ];
       worksheet['!cols'] = columnWidths;
@@ -564,6 +584,7 @@ const AssociateProjectsPage = () => {
         { 'Field': 'Total Associate Allocation', 'Value': `₹${stats.totalAssociateAllocation.toLocaleString('en-IN')}` },
         { 'Field': 'Amount Paid to Associate', 'Value': `₹${stats.totalAssociatePaid.toLocaleString('en-IN')}` },
         { 'Field': 'Pending to Associate', 'Value': `₹${stats.totalAssociatePending.toLocaleString('en-IN')}` },
+        { 'Field': 'Advance / Excess Paid', 'Value': `₹${stats.totalAssociateAdvance.toLocaleString('en-IN')}` },
         { 'Field': 'Total Payment Entries', 'Value': paymentEntries.length }
       ];
       
@@ -627,8 +648,11 @@ const AssociateProjectsPage = () => {
         const associatePercentage = associateDataFromProject?.percentage || 0;
         const finalizedShareAmount = Math.round((project.finalizedFees * associatePercentage) / 100);
         const associateAmount = Math.round((project.totalReceivedFees * associatePercentage) / 100);
-        const amountPaid = associateDataFromProject?.amountPaid || 0;
-        const pendingAmount = associateAmount - amountPaid;
+        const amountPaid = Math.round(getAssociatePaidAmount(associateDataFromProject, filters.financialYear));
+        const rawPending = Math.round(associateAmount - amountPaid);
+        const pendingLabel = rawPending < 0
+          ? `₹0 (Adv ₹${Math.abs(rawPending).toLocaleString('en-IN')})`
+          : `₹${rawPending.toLocaleString('en-IN')}`;
         
         return [
           project.projectNumber || '',
@@ -638,7 +662,7 @@ const AssociateProjectsPage = () => {
           `₹${finalizedShareAmount.toLocaleString('en-IN')}`,
           `₹${associateAmount.toLocaleString('en-IN')}`,
           `₹${amountPaid.toLocaleString('en-IN')}`,
-          `₹${pendingAmount.toLocaleString('en-IN')}`,
+          pendingLabel,
           project.status || ''
         ];
       });
@@ -687,7 +711,7 @@ const AssociateProjectsPage = () => {
     
     // Calculate suggested amount based on percentage
     const associateAmount = Math.round((project.totalReceivedFees * (associateData?.percentage || 0)) / 100);
-    const amountPaid = associateData?.amountPaid || 0;
+    const amountPaid = getAssociatePaidAmount(associateData, 'all');
     const pendingAmount = associateAmount - amountPaid;
     
     setPaymentFormData({
@@ -1079,6 +1103,11 @@ const AssociateProjectsPage = () => {
               <div className="stat-label">
                 {filters.financialYear !== 'all' ? `Pending (FY ${filters.financialYear})` : 'Pending to Associate'}
               </div>
+              {stats.totalAssociateAdvance > 0 && (
+                <div className="tri-advance-sub">
+                  Advance paid: {formatCurrency(stats.totalAssociateAdvance)}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -1352,7 +1381,16 @@ const AssociateProjectsPage = () => {
                         <td className="highlight-amount">{formatCurrency(associateAmount)}</td>
                         <td className="success-text">{formatCurrency(amountPaid)}</td>
                         <td className={pendingAmount > 0 ? 'pending-amount' : 'completed-amount'}>
-                          {formatCurrency(pendingAmount)}
+                          {pendingAmount < 0 ? (
+                            <span className="tri-pending-advance-wrap">
+                              <span>₹0</span>
+                              <span className="tri-advance-pill">
+                                Advance {formatCurrency(Math.abs(pendingAmount))}
+                              </span>
+                            </span>
+                          ) : (
+                            formatCurrency(pendingAmount)
+                          )}
                         </td>
                         <td>
                           <div className="flex items-center gap-2" style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>
@@ -1393,7 +1431,9 @@ const AssociateProjectsPage = () => {
                         <tr className="payout-stages-row">
                           <td colSpan={9} style={{ background: 'var(--hover-bg, #f8fafc)', padding: '12px 20px' }}>
                             <div style={{ fontSize: '0.84rem', fontWeight: 600, marginBottom: '8px', color: 'var(--text-primary, #1e293b)' }}>
-                              Partial Payout Stages ({fyPayments.length}) — Pending Balance: {formatCurrency(pendingAmount)}
+                              Partial Payout Stages ({fyPayments.length}) — {pendingAmount < 0
+                                ? `Pending: ₹0 · Advance Paid: ${formatCurrency(Math.abs(pendingAmount))}`
+                                : `Pending Balance: ${formatCurrency(pendingAmount)}`}
                             </div>
                             <table style={{ width: '100%', fontSize: '0.82rem', borderCollapse: 'collapse' }}>
                               <thead>
@@ -1616,7 +1656,16 @@ const AssociateProjectsPage = () => {
                         </td>
                         <td className="success-text">{formatCurrency(amountPaid)}</td>
                         <td className={pendingAmount > 0 ? 'pending-amount' : 'completed-amount'}>
-                          {formatCurrency(pendingAmount)}
+                          {pendingAmount < 0 ? (
+                            <span className="tri-pending-advance-wrap">
+                              <span>₹0</span>
+                              <span className="tri-advance-pill">
+                                Advance {formatCurrency(Math.abs(pendingAmount))}
+                              </span>
+                            </span>
+                          ) : (
+                            formatCurrency(pendingAmount)
+                          )}
                         </td>
                         <td>
                           <div className="flex items-center gap-2" style={{ display: 'flex', alignItems: 'center', gap: '4px', justifyContent: 'center' }}>
@@ -1637,7 +1686,9 @@ const AssociateProjectsPage = () => {
                         <tr className="payout-stages-row">
                           <td colSpan={9} style={{ background: 'var(--hover-bg, #f8fafc)', padding: '12px 20px' }}>
                             <div style={{ fontSize: '0.84rem', fontWeight: 600, marginBottom: '8px', color: 'var(--text-primary, #1e293b)' }}>
-                              Partial Payout Stages ({fyPayments.length}) — Pending Balance: {formatCurrency(pendingAmount)}
+                              Partial Payout Stages ({fyPayments.length}) — {pendingAmount < 0
+                                ? `Pending: ₹0 · Advance Paid: ${formatCurrency(Math.abs(pendingAmount))}`
+                                : `Pending Balance: ${formatCurrency(pendingAmount)}`}
                             </div>
                             <table style={{ width: '100%', fontSize: '0.82rem', borderCollapse: 'collapse' }}>
                               <thead>
