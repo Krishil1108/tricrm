@@ -1341,22 +1341,13 @@ const AssociateProjectsPage = () => {
                       <tr>
                         <td>{project.projectNumber}</td>
                         <td>
-                          <div className="project-name">
-                            <strong>{project.projectName}</strong>
+                          <div className="tri-proj-name-cell">
+                            <strong className="tri-proj-name-text">{project.projectName}</strong>
                             {fyPayments.length > 0 && (
                               <button
                                 type="button"
+                                className="tri-stage-btn"
                                 onClick={() => setExpandedPayoutProjectId(prev => prev === project._id ? null : project._id)}
-                                style={{
-                                  marginLeft: '8px',
-                                  fontSize: '0.72rem',
-                                  padding: '2px 7px',
-                                  borderRadius: '10px',
-                                  border: '1px solid #cbd5e1',
-                                  background: expandedPayoutProjectId === project._id ? '#eff6ff' : '#f8fafc',
-                                  color: '#2563eb',
-                                  cursor: 'pointer'
-                                }}
                                 title="Toggle partial payout stages"
                               >
                                 {fyPayments.length} stage{fyPayments.length > 1 ? 's' : ''} {expandedPayoutProjectId === project._id ? '▲' : '▼'}
@@ -1365,8 +1356,8 @@ const AssociateProjectsPage = () => {
                           </div>
                         </td>
                         <td style={{ 
-                          color: (project.finalizedFees || 0) === 0 ? 'red' : 'inherit',
-                          fontWeight: (project.finalizedFees || 0) === 0 ? 'bold' : 'normal'
+                          color: (project.finalizedFees || 0) === 0 ? '#DC2626' : 'inherit',
+                          fontWeight: (project.finalizedFees || 0) === 0 ? '600' : 'normal'
                         }}>
                           {formatCurrency(project.finalizedFees)}
                         </td>
@@ -1382,12 +1373,15 @@ const AssociateProjectsPage = () => {
                         <td className="success-text">{formatCurrency(amountPaid)}</td>
                         <td className={pendingAmount > 0 ? 'pending-amount' : 'completed-amount'}>
                           {pendingAmount < 0 ? (
-                            <span className="tri-pending-advance-wrap">
-                              <span>₹0</span>
-                              <span className="tri-advance-pill">
-                                Advance {formatCurrency(Math.abs(pendingAmount))}
+                            <div className="tri-pending-advance-wrap">
+                              <span className="tri-pending-zero">₹0</span>
+                              <span
+                                className="tri-advance-pill"
+                                title={`Advance / Excess paid: ${formatCurrency(Math.abs(pendingAmount))}`}
+                              >
+                                Adv. {formatCurrency(Math.abs(pendingAmount))}
                               </span>
-                            </span>
+                            </div>
                           ) : (
                             formatCurrency(pendingAmount)
                           )}
@@ -1657,12 +1651,15 @@ const AssociateProjectsPage = () => {
                         <td className="success-text">{formatCurrency(amountPaid)}</td>
                         <td className={pendingAmount > 0 ? 'pending-amount' : 'completed-amount'}>
                           {pendingAmount < 0 ? (
-                            <span className="tri-pending-advance-wrap">
-                              <span>₹0</span>
-                              <span className="tri-advance-pill">
-                                Advance {formatCurrency(Math.abs(pendingAmount))}
+                            <div className="tri-pending-advance-wrap">
+                              <span className="tri-pending-zero">₹0</span>
+                              <span
+                                className="tri-advance-pill"
+                                title={`Advance / Excess paid: ${formatCurrency(Math.abs(pendingAmount))}`}
+                              >
+                                Adv. {formatCurrency(Math.abs(pendingAmount))}
                               </span>
-                            </span>
+                            </div>
                           ) : (
                             formatCurrency(pendingAmount)
                           )}
